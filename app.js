@@ -8,27 +8,27 @@
   const QTY_STEPS = [1, 2, 5, 10];
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-11-28-push-nein';
+  const NEWS_ID = '2026-11-30-gruppen';
   const NEWS = [
-    ['Weniger Rauschen:', 'Sagst du Nein zu den Erinnerungen, verschwindet der Knopf unten links und bleibt weg. Ein Schalter, kein Dauer-Banner.'],
-    ['Neu gefragt:', 'Wer schon Nein gesagt hat, bekommt bei Bedarf einmal ein kurzes Pop-up. Die Entscheidung bleibt immer bei dir.'],
+    ['Gruppen in der Ausgabe:', 'Die Produkte sind jetzt nach Thema sortiert, z. B. alle Desinfektionsmittel und alle Handschuhe-Größen zusammen.'],
+    ['Gruppe im Formular:', 'Beim Bearbeiten gibst du eine Gruppe an, neue Gruppen legst du einfach mit an. Ohne Gruppe landet ein Produkt unter „Sonstiges“.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
   const SEED = [
-    { id: 'hand-desinfektion', name: 'Händedesinfektion (Flasche für unterwegs)', icon: '🧴', stock: 0, threshold: 10, codes: [] },
-    { id: 'flaechen', name: 'Flächendesinfektion', icon: '🧽', stock: 0, threshold: 3, codes: [] },
-    { id: 'hand-spender', name: 'Händedesinfektion (Spender)', icon: '🫧', stock: 0, threshold: 2, codes: [] },
-    { id: 'hand-s', name: 'Handschuhe S', icon: '🧤', stock: 0, threshold: 2, codes: [] },
-    { id: 'hand-m', name: 'Handschuhe M', icon: '🧤', stock: 0, threshold: 2, codes: [] },
-    { id: 'hand-l', name: 'Handschuhe L', icon: '🧤', stock: 0, threshold: 2, codes: [] },
-    { id: 'hand-xl', name: 'Handschuhe XL', icon: '🧤', stock: 0, threshold: 2, codes: [] },
-    { id: 'kuechenrolle', name: 'Küchenrolle', icon: '🧻', stock: 0, threshold: 4, codes: [] },
-    { id: 'klopapier', name: 'Klopapier', icon: '🧻', stock: 0, threshold: 6, codes: [] },
-    { id: 'klarspueler', name: 'Klarspüler', icon: '💧', stock: 0, threshold: 1, codes: [] },
-    { id: 'spuelsalz', name: 'Geschirrspülsalz', icon: '🧂', stock: 0, threshold: 2, codes: [] },
-    { id: 'gelbe-saecke', name: 'Gelbe Säcke', icon: '🟨', stock: 0, threshold: 2, codes: [] },
-    { id: 'weisse-saecke', name: 'Weiße Säcke', icon: '⬜', stock: 0, threshold: 2, codes: [] }
+    { id: 'hand-desinfektion', name: 'Händedesinfektion (Flasche für unterwegs)', icon: '🧴', stock: 0, threshold: 10, group: 'Desinfektion', codes: [] },
+    { id: 'flaechen', name: 'Flächendesinfektion', icon: '🧽', stock: 0, threshold: 3, group: 'Desinfektion', codes: [] },
+    { id: 'hand-spender', name: 'Händedesinfektion (Spender)', icon: '🫧', stock: 0, threshold: 2, group: 'Desinfektion', codes: [] },
+    { id: 'hand-s', name: 'Handschuhe S', icon: '🧤', stock: 0, threshold: 2, group: 'Handschuhe', codes: [] },
+    { id: 'hand-m', name: 'Handschuhe M', icon: '🧤', stock: 0, threshold: 2, group: 'Handschuhe', codes: [] },
+    { id: 'hand-l', name: 'Handschuhe L', icon: '🧤', stock: 0, threshold: 2, group: 'Handschuhe', codes: [] },
+    { id: 'hand-xl', name: 'Handschuhe XL', icon: '🧤', stock: 0, threshold: 2, group: 'Handschuhe', codes: [] },
+    { id: 'kuechenrolle', name: 'Küchenrolle', icon: '🧻', stock: 0, threshold: 4, group: 'Papier & Hygiene', codes: [] },
+    { id: 'klopapier', name: 'Klopapier', icon: '🧻', stock: 0, threshold: 6, group: 'Papier & Hygiene', codes: [] },
+    { id: 'klarspueler', name: 'Klarspüler', icon: '💧', stock: 0, threshold: 1, group: 'Spülmaschine', codes: [] },
+    { id: 'spuelsalz', name: 'Geschirrspülsalz', icon: '🧂', stock: 0, threshold: 2, group: 'Spülmaschine', codes: [] },
+    { id: 'gelbe-saecke', name: 'Gelbe Säcke', icon: '🟨', stock: 0, threshold: 2, group: 'Müllsäcke', codes: [] },
+    { id: 'weisse-saecke', name: 'Weiße Säcke', icon: '⬜', stock: 0, threshold: 2, group: 'Müllsäcke', codes: [] }
   ];
 
   // ---- Speicher -------------------------------------------------------
@@ -74,7 +74,7 @@
       if (!l) { if (!b) products.push(r); return; }        // hier gelöscht → weg
       if (!b) return products.push(r);
       const p = { ...r };
-      ['name', 'icon', 'threshold', 'codes'].forEach((k) => { if (stable(l[k]) !== stable(b[k])) p[k] = l[k]; });
+      ['name', 'icon', 'threshold', 'codes', 'group'].forEach((k) => { if (stable(l[k]) !== stable(b[k])) p[k] = l[k]; });
       p.stock = Math.max(0, r.stock + l.stock - b.stock);  // Mengen werden addiert, nicht ersetzt
       products.push(p);
     });
@@ -209,14 +209,25 @@
   function renderTiles() {
     const q = norm($('search').value);
     const list = data.products.filter((p) => !q || norm(p.name).includes(q) || norm(p.icon).includes(q));
-    $('tiles').innerHTML = list.map((p) => {
-      const s = status(p);
-      return `<button class="tile ${s}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
-        <span class="ico">${esc(p.icon)}</span>
-        <span class="name">${esc(p.name)}</span>
-        <span class="num">${p.stock}</span>
-      </button>`;
-    }).join('') || '<p class="hint">Nichts gefunden.</p>';
+    // nach Gruppen sortieren, in der Reihenfolge ihres ersten Auftretens; ohne Gruppe ganz unten
+    const groups = new Map();
+    list.forEach((p) => {
+      const g = p.group || 'Sonstiges';
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(p);
+    });
+    const ordered = [...groups].sort(([a], [b]) => (a === 'Sonstiges') - (b === 'Sonstiges'));
+    $('tiles').innerHTML = ordered.map(([g, items]) => `<section class="group">
+        <h3 class="group-title">${esc(g)}</h3>
+        <div class="tile-grid">${items.map((p) => {
+          const s = status(p);
+          return `<button class="tile ${s}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
+            <span class="ico">${esc(p.icon)}</span>
+            <span class="name">${esc(p.name)}</span>
+            <span class="num">${p.stock}</span>
+          </button>`;
+        }).join('')}</div>
+      </section>`).join('') || '<p class="hint">Nichts gefunden.</p>';
   }
 
   // ---- Produkt-Blatt --------------------------------------------------
@@ -466,6 +477,9 @@
     $('edit-title').textContent = p ? 'Produkt bearbeiten' : 'Neues Produkt';
     $('f-name').value = p ? p.name : '';
     $('f-icon').value = p ? p.icon : '📦';
+    $('f-group').value = p ? (p.group || '') : '';
+    $('group-list').innerHTML = [...new Set(data.products.map((x) => x.group).filter(Boolean))]
+      .map((g) => `<option value="${esc(g)}">`).join('');
     $('f-stock').value = p ? p.stock : 0;
     $('f-threshold').value = p ? p.threshold : 2;
     $('f-codes').value = p ? (p.codes || []).join(', ') : '';
@@ -481,6 +495,7 @@
     const vals = {
       name,
       icon: $('f-icon').value.trim() || '📦',
+      group: $('f-group').value.trim() || undefined,
       stock: Math.max(0, parseInt($('f-stock').value, 10) || 0),
       threshold: Math.max(0, parseInt($('f-threshold').value, 10) || 0),
       codes: $('f-codes').value.split(',').map((s) => s.trim()).filter(Boolean)

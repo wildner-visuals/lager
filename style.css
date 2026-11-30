@@ -70,6 +70,10 @@ label .search{margin:6px 0 0;font-weight:400}
 #view-start .search{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:520px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+.group{margin-bottom:6px}
+.group-title{font-size:15px;font-weight:700;margin:18px 2px 8px;color:var(--muted);letter-spacing:.02em}
+.tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:520px){.tile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-height:138px;padding:16px 10px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);color:inherit;text-align:center;cursor:pointer;transition:transform .08s ease}
 .tile:active{transform:scale(.97)}
 .tile .ico{filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
