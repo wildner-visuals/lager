@@ -10,10 +10,10 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-11-30-mengen';
+  const NEWS_ID = '2026-11-30-kaesten';
   const NEWS = [
-    ['Mengen in 5er-Schritten:', 'Bis 5 zählst du einzeln (1, 2, 3, 4, 5), danach geht es in 5er-Schritten weiter (10, 15, 20 …).'],
-    ['Gruppen:', 'Die Ausgabe ist nach Thema sortiert, z. B. alle Desinfektionsmittel und alle Handschuhe-Größen zusammen.'],
+    ['Wasser in Kästen:', 'Bei Artikeln mit Kastengröße zählt die App einzelne Flaschen mit und zeigt dir, wie viele volle Kästen noch da sind.'],
+    ['Grenze in Kästen:', 'Die Bestell-Grenze gilt dann in Kästen. Bei zwei Kästen kommt der Artikel unter „Jetzt bestellen“.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -76,7 +76,7 @@
       if (!l) { if (!b) products.push(r); return; }        // hier gelöscht → weg
       if (!b) return products.push(r);
       const p = { ...r };
-      ['name', 'icon', 'threshold', 'codes', 'group'].forEach((k) => { if (stable(l[k]) !== stable(b[k])) p[k] = l[k]; });
+      ['name', 'icon', 'threshold', 'codes', 'group', 'pack'].forEach((k) => { if (stable(l[k]) !== stable(b[k])) p[k] = l[k]; });
       p.stock = Math.max(0, r.stock + l.stock - b.stock);  // Mengen werden addiert, nicht ersetzt
       products.push(p);
     });
@@ -161,9 +161,19 @@
   const uid = () => Math.random().toString(36).slice(2, 10);
   const norm = (s) => String(s).trim().toLowerCase();
 
+  // Kasten-Artikel (mit „pack“, z. B. Wasser 12 Flaschen): gezählt werden volle Kästen,
+  // Grenze und Anzeige in Kästen. Ohne „pack“ zählt das Stück.
+  const units = (p) => (p.pack ? Math.floor(p.stock / p.pack) : p.stock);
+  const unitWord = (p) => (p.pack ? 'Kästen' : 'Stück');
+  function amount(p) {
+    if (!p.pack) return String(p.stock);
+    const full = units(p), rest = p.stock % p.pack;
+    return `${full} ${full === 1 ? 'Kasten' : 'Kästen'}${rest ? ' · ' + rest + ' Fl.' : ''}`;
+  }
   function status(p) {
-    if (p.stock <= p.threshold) return 'alarm';
-    if (p.stock <= p.threshold * LOW_FACTOR) return 'low';
+    const n = units(p);
+    if (n <= p.threshold) return 'alarm';
+    if (n <= p.threshold * LOW_FACTOR) return 'low';
     return 'ok';
   }
   const statusText = { alarm: 'Bestellen!', low: 'bald bestellen', ok: 'genug da' };
@@ -226,7 +236,7 @@
           return `<button class="tile ${s}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
             <span class="ico">${esc(p.icon)}</span>
             <span class="name">${esc(p.name)}</span>
-            <span class="num">${p.stock}</span>
+            <span class="num">${esc(amount(p))}</span>
           </button>`;
         }).join('')}</div>
       </section>`).join('') || '<p class="hint">Nichts gefunden.</p>';
@@ -244,7 +254,7 @@
   function renderSheet() {
     const p = current;
     $('sheet-head').innerHTML = `<div class="product-head"><span class="ico">${esc(p.icon)}</span>
-      <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${p.stock}</div></div>`;
+      <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${esc(amount(p))}</div></div>`;
     $('qty').textContent = qty;
     $('sheet-link').hidden = !pendingCode;
   }
@@ -436,15 +446,15 @@
     const alarms = data.products.filter((p) => status(p) === 'alarm');
     $('alarm-list').innerHTML = alarms.length
       ? alarms.map((p) => `<div class="list-item alarm"><span class="ico">${esc(p.icon)}</span>
-          <div class="grow"><b>${esc(p.name)}</b><div class="sub">Bestellen ab ${p.threshold} Stück</div></div>
-          <span class="num">${p.stock}</span></div>`).join('')
+          <div class="grow"><b>${esc(p.name)}</b><div class="sub">Bestellen ab ${p.threshold} ${unitWord(p)}</div></div>
+          <span class="num">${esc(amount(p))}</span></div>`).join('')
       : '<p class="hint">Alles gut – nichts zu bestellen. ✅</p>';
     $('stock-list').innerHTML = data.products.map((p) => {
       const s = status(p);
       return `<div class="list-item ${s === 'alarm' ? 'alarm' : ''}">
         <span class="ico">${esc(p.icon)}</span>
-        <div class="grow"><b>${esc(p.name)}</b><div class="sub">${statusText[s]} · Grenze ${p.threshold}</div></div>
-        <span class="num">${p.stock}</span>
+        <div class="grow"><b>${esc(p.name)}</b><div class="sub">${statusText[s]} · Grenze ${p.threshold} ${unitWord(p)}</div></div>
+        <span class="num">${esc(amount(p))}</span>
         <button data-edit="${esc(p.id)}">✏️</button></div>`;
     }).join('');
     $('history').innerHTML = data.log.length
@@ -484,6 +494,7 @@
       .map((g) => `<option value="${esc(g)}">`).join('');
     $('f-stock').value = p ? p.stock : 0;
     $('f-threshold').value = p ? p.threshold : 2;
+    $('f-pack').value = p && p.pack ? p.pack : '';
     $('f-codes').value = p ? (p.codes || []).join(', ') : '';
     $('btn-edit-del').hidden = !p;
     $('edit').hidden = false;
@@ -500,6 +511,7 @@
       group: $('f-group').value.trim() || undefined,
       stock: Math.max(0, parseInt($('f-stock').value, 10) || 0),
       threshold: Math.max(0, parseInt($('f-threshold').value, 10) || 0),
+      pack: parseInt($('f-pack').value, 10) || undefined,
       codes: $('f-codes').value.split(',').map((s) => s.trim()).filter(Boolean)
     };
     if (id) {
