@@ -5,13 +5,15 @@
   const PIN = '1234';                 // Code für die verantwortliche Person – bitte ändern
   const STORE_KEY = 'lager.v1';
   const LOW_FACTOR = 2;               // gelb, wenn bis zum Doppelten der Bestell-Grenze
-  const QTY_STEPS = [1, 2, 5, 10];
+  // Mengen: 1, 2, 3, 4, 5, dann in 5er-Schritten: 10, 15, 20 …
+  const qtyUp = (q) => (q < 5 ? q + 1 : q + 5);
+  const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-11-30-gruppen';
+  const NEWS_ID = '2026-11-30-mengen';
   const NEWS = [
-    ['Gruppen in der Ausgabe:', 'Die Produkte sind jetzt nach Thema sortiert, z. B. alle Desinfektionsmittel und alle Handschuhe-Größen zusammen.'],
-    ['Gruppe im Formular:', 'Beim Bearbeiten gibst du eine Gruppe an, neue Gruppen legst du einfach mit an. Ohne Gruppe landet ein Produkt unter „Sonstiges“.'],
+    ['Mengen in 5er-Schritten:', 'Bis 5 zählst du einzeln (1, 2, 3, 4, 5), danach geht es in 5er-Schritten weiter (10, 15, 20 …).'],
+    ['Gruppen:', 'Die Ausgabe ist nach Thema sortiert, z. B. alle Desinfektionsmittel und alle Handschuhe-Größen zusammen.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -542,12 +544,10 @@
     handleCode(v);
   });
   $('qty-minus').addEventListener('click', () => {
-    const i = QTY_STEPS.indexOf(qty);
-    qty = i > 0 ? QTY_STEPS[i - 1] : 1; $('qty').textContent = qty;
+    qty = qtyDown(qty); $('qty').textContent = qty;
   });
   $('qty-plus').addEventListener('click', () => {
-    const i = QTY_STEPS.indexOf(qty);
-    qty = i < QTY_STEPS.length - 1 ? QTY_STEPS[i + 1] : qty; $('qty').textContent = qty;
+    qty = qtyUp(qty); $('qty').textContent = qty;
   });
   $('btn-out').addEventListener('click', () => { if (current) move(current, -qty); });
   $('btn-in').addEventListener('click', () => { if (current) move(current, qty); });
