@@ -10,10 +10,10 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-11-30-kaesten';
+  const NEWS_ID = '2026-12-01-flasche-kasten';
   const NEWS = [
-    ['Wasser in Kästen:', 'Bei Artikeln mit Kastengröße zählt die App einzelne Flaschen mit und zeigt dir, wie viele volle Kästen noch da sind.'],
-    ['Grenze in Kästen:', 'Die Bestell-Grenze gilt dann in Kästen. Bei zwei Kästen kommt der Artikel unter „Jetzt bestellen“.'],
+    ['Flasche oder Kasten:', 'Beim Wasser wählst du jetzt selbst, ob du Flaschen oder ganze Kästen rein- und rausräumst.'],
+    ['Umrechnung läuft mit:', 'Ein Kasten bucht automatisch alle Flaschen darin (beim Wasser 12).'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -202,7 +202,8 @@
     renderSheet();
   }
 
-  function move(target, delta) {
+  // asCrates: bei Kasten-Artikeln wurde in Kästen gebucht (delta bleibt in Flaschen)
+  function move(target, delta, asCrates) {
     const p = byId(target.id);
     if (!p) return toast('Das Produkt gibt es nicht mehr');
     const before = p.stock;
@@ -214,7 +215,14 @@
     save();
     renderAll();
     if (current) renderSheet();
-    toast(real < 0 ? `${-real} × ${p.name} entnommen` : `${real} × ${p.name} eingeräumt`);
+    const n = Math.abs(real);
+    let what = `${n} ×`;
+    if (p.pack) {
+      const crates = asCrates && n % p.pack === 0;
+      const c = crates ? n / p.pack : n;
+      what = crates ? `${c} ${c === 1 ? 'Kasten' : 'Kästen'}` : `${c} ${c === 1 ? 'Flasche' : 'Flaschen'}`;
+    }
+    toast(`${what} ${p.name} ${real < 0 ? 'entnommen' : 'eingeräumt'}`);
   }
 
   // ---- Ausgabe-Ansicht ------------------------------------------------
@@ -245,9 +253,10 @@
   // ---- Produkt-Blatt --------------------------------------------------
   let current = null;       // aktuell geöffnetes Produkt
   let qty = 1;
+  let crateMode = true;     // nur Kasten-Artikel: Menge zählt Kästen statt Flaschen
   let pendingCode = null;   // gescannter, noch unbekannter Code
   function openSheet(p, code) {
-    current = p; qty = 1; pendingCode = code || null;
+    current = p; qty = 1; crateMode = true; pendingCode = code || null;
     renderSheet();
     $('sheet').hidden = false;
   }
@@ -256,6 +265,11 @@
     $('sheet-head').innerHTML = `<div class="product-head"><span class="ico">${esc(p.icon)}</span>
       <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${esc(amount(p))}</div></div>`;
     $('qty').textContent = qty;
+    $('unit-pick').hidden = !p.pack;
+    $('qty-label').textContent = !p.pack ? 'Menge' : crateMode ? 'Kästen' : 'Flaschen';
+    $('unit-pick').querySelectorAll('button').forEach((b) => {
+      b.setAttribute('aria-pressed', String((b.dataset.unit === 'crate') === crateMode));
+    });
     $('sheet-link').hidden = !pendingCode;
   }
   function closeSheet() { if (closePick) closePick(); $('sheet').hidden = true; current = null; pendingCode = null; }
@@ -275,6 +289,7 @@
     if (closePick) closePick();
     $('sheet-head').innerHTML = `<h2 class="sheet-head">${esc(title)}</h2>`;
     $('qty-minus').parentElement.hidden = true;
+    $('unit-pick').hidden = true;
     $('btn-out').hidden = true; $('btn-in').hidden = true; $('sheet-link').hidden = true;
     const list = document.createElement('div');
     list.id = 'pick-list';
@@ -561,8 +576,17 @@
   $('qty-plus').addEventListener('click', () => {
     qty = qtyUp(qty); $('qty').textContent = qty;
   });
-  $('btn-out').addEventListener('click', () => { if (current) move(current, -qty); });
-  $('btn-in').addEventListener('click', () => { if (current) move(current, qty); });
+  $('unit-pick').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-unit]'); if (!b || !current) return;
+    crateMode = b.dataset.unit === 'crate'; qty = 1; renderSheet();
+  });
+  function book(sign) {
+    if (!current) return;
+    const crates = !!current.pack && crateMode;
+    move(current, sign * qty * (crates ? current.pack : 1), crates);
+  }
+  $('btn-out').addEventListener('click', () => book(-1));
+  $('btn-in').addEventListener('click', () => book(1));
   $('btn-link').addEventListener('click', () => {
     if (!current || !pendingCode) return;
     linkCode(current, pendingCode); pendingCode = null; renderSheet();

@@ -87,8 +87,12 @@
 <div id="sheet" class="sheet" hidden>
   <div class="sheet-card">
     <div id="sheet-head"></div>
+    <div id="unit-pick" class="unit-pick" role="group" aria-label="Einheit" hidden>
+      <button type="button" data-unit="bottle">Flaschen</button>
+      <button type="button" data-unit="crate">Kästen</button>
+    </div>
     <div class="stepper">
-      <span>Menge</span>
+      <span id="qty-label">Menge</span>
       <button id="qty-minus" class="step">−</button>
       <output id="qty">1</output>
       <button id="qty-plus" class="step">+</button>
