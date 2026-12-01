@@ -10,10 +10,10 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-01-flasche-kasten';
+  const NEWS_ID = '2026-12-01-kaesten-bestand';
   const NEWS = [
-    ['Flasche oder Kasten:', 'Beim Wasser wählst du jetzt selbst, ob du Flaschen oder ganze Kästen rein- und rausräumst.'],
-    ['Umrechnung läuft mit:', 'Ein Kasten bucht automatisch alle Flaschen darin (beim Wasser 12).'],
+    ['Flasche oder Kasten:', 'Beim Wasser wählst du selbst, ob du Flaschen oder ganze Kästen rein- und rausräumst.'],
+    ['Ist-Bestand in Kästen:', 'Beim Bearbeiten gibt es zwei Felder, volle Kästen und einzelne Flaschen. Die App zählt beides zusammen.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -500,6 +500,28 @@
     return true;
   }
 
+  // Kasten-Artikel: Kästen und einzelne Flaschen werden zusammengezählt; f-stock bleibt der gespeicherte Wert
+  const formPack = () => Math.max(0, parseInt($('f-pack').value, 10) || 0);
+  const num = (id) => Math.max(0, parseInt($(id).value, 10) || 0);
+  function showTotal() {
+    const total = num('f-stock'), pack = formPack();
+    const full = Math.floor(total / pack), rest = total % pack;
+    $('stock-total').textContent = `Im Lager zusammen: ${total} ${total === 1 ? 'Flasche' : 'Flaschen'} = ${full} ${full === 1 ? 'Kasten' : 'Kästen'}${rest ? ' · ' + rest + ' Fl.' : ''}`;
+  }
+  function showStockFields() {
+    const pack = formPack();
+    $('stock-single').hidden = !!pack;
+    $('stock-crates').hidden = !pack;
+    if (!pack) return;
+    $('f-crates').value = Math.floor(num('f-stock') / pack);
+    $('f-bottles').value = num('f-stock') % pack;
+    showTotal();
+  }
+  function sumCrates() {
+    $('f-stock').value = num('f-crates') * formPack() + num('f-bottles');
+    showTotal();
+  }
+
   function openEdit(p) {
     $('edit-title').textContent = p ? 'Produkt bearbeiten' : 'Neues Produkt';
     $('f-name').value = p ? p.name : '';
@@ -511,6 +533,7 @@
     $('f-threshold').value = p ? p.threshold : 2;
     $('f-pack').value = p && p.pack ? p.pack : '';
     $('f-codes').value = p ? (p.codes || []).join(', ') : '';
+    showStockFields();
     $('btn-edit-del').hidden = !p;
     $('edit').hidden = false;
     $('edit').dataset.stock = $('f-stock').value;
@@ -612,6 +635,11 @@
   $('btn-admin-close').addEventListener('click', () => showView('view-manage'));
   $('admin-list').addEventListener('click', (e) => {
     const b = e.target.closest('[data-del]'); if (b) deleteProduct(b.dataset.del);
+  });
+  $('f-pack').addEventListener('input', showStockFields);
+  ['f-crates', 'f-bottles'].forEach((id) => {
+    $(id).addEventListener('input', sumCrates);
+    $(id).addEventListener('focus', (e) => e.target.select()); // Tippen ersetzt die alte Zahl
   });
   $('btn-edit-save').addEventListener('click', saveEdit);
   $('btn-edit-del').addEventListener('click', deleteEdit);

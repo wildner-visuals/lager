@@ -179,3 +179,5 @@ h2::after{content:"";flex:1;height:5px;border-radius:3px;background:var(--karton
 .unit-pick{display:flex;gap:6px;padding:5px;margin:12px 0 0;background:var(--surface-2);border-radius:var(--radius-s)}
 .unit-pick button{flex:1;border:0;border-radius:9px;padding:12px;font:inherit;font-size:17px;font-weight:700;background:transparent;color:var(--muted);cursor:pointer}
 .unit-pick button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#stock-crates .grow{flex:1;min-width:0}
+#stock-crates input{width:100%;box-sizing:border-box}

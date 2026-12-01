@@ -116,7 +116,14 @@
     <label>Symbol (Emoji)<input id="f-icon" class="search" maxlength="4"></label>
     <label>Gruppe (optional, z. B. Desinfektion)<input id="f-group" class="search" list="group-list" autocomplete="off"></label>
     <datalist id="group-list"></datalist>
-    <label>Im Lager (Stück)<input id="f-stock" type="number" min="0" class="search"></label>
+    <label id="stock-single">Im Lager (Stück)<input id="f-stock" type="number" min="0" class="search"></label>
+    <div id="stock-crates" hidden>
+      <div class="row">
+        <label class="grow">Volle Kästen<input id="f-crates" type="number" min="0" inputmode="numeric" class="search"></label>
+        <label class="grow">Einzelne Flaschen<input id="f-bottles" type="number" min="0" inputmode="numeric" class="search"></label>
+      </div>
+      <p id="stock-total" class="hint" aria-live="polite"></p>
+    </div>
     <label>Bestellen, wenn nur noch so viele da sind<input id="f-threshold" type="number" min="0" class="search"></label>
     <label>Stück pro Kasten (nur bei Kasten-Artikeln, z. B. 12)<input id="f-pack" type="number" min="1" class="search"></label>
     <label>Codes (durch Komma getrennt, optional)<input id="f-codes" class="search"></label>
