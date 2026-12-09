@@ -10,10 +10,9 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-01-kaesten-bestand';
+  const NEWS_ID = '2026-12-09-tabelle';
   const NEWS = [
-    ['Flasche oder Kasten:', 'Beim Wasser wählst du selbst, ob du Flaschen oder ganze Kästen rein- und rausräumst.'],
-    ['Ist-Bestand in Kästen:', 'Beim Bearbeiten gibt es zwei Felder, volle Kästen und einzelne Flaschen. Die App zählt beides zusammen.'],
+    ['Bestand als Tabelle:', 'Unter „Sicherung“ lädt die App eine Tabellen-Datei mit allen Produkten, Bestand, Grenze und Status. Öffnet sich in Excel und Numbers.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -652,6 +651,18 @@
     a.href = URL.createObjectURL(blob);
     a.download = `lager-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
+  });
+  // Bestand als Tabelle (CSV, Semikolon, Excel-tauglich mit Umlauten): Name, Bestand, Einheit, Grenze, Status
+  $('btn-csv').addEventListener('click', () => {
+    const feld = (s) => `"${String(s).replace(/"/g, '""')}"`;
+    const zeilen = [['Name', 'Bestand', 'Einheit', 'Grenze', 'Status'].map(feld).join(';')]
+      .concat(data.products.map((p) => [p.name, units(p), unitWord(p), p.threshold, statusText[status(p)]].map(feld).join(';')));
+    const blob = new Blob(['﻿' + zeilen.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `lager-bestand-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   });
   $('btn-import').addEventListener('click', () => $('file-import').click());
   $('file-import').addEventListener('change', async (e) => {
