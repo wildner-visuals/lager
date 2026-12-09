@@ -181,3 +181,7 @@ h2::after{content:"";flex:1;height:5px;border-radius:3px;background:var(--karton
 .unit-pick button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 #stock-crates .grow{flex:1;min-width:0}
 #stock-crates input{width:100%;box-sizing:border-box}
+
+/* Feinschliff: sichtbarer Fokus für Tastatur, ruhige Bewegung bei reduzierter Bewegung */
+:focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
