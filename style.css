@@ -185,3 +185,44 @@ h2::after{content:"";flex:1;height:5px;border-radius:3px;background:var(--karton
 /* Feinschliff: sichtbarer Fokus für Tastatur, ruhige Bewegung bei reduzierter Bewegung */
 :focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---------- Bewegung und Bedienung 09.12.2026 ---------- */
+/* Fenster: Hintergrund blendet ein, Karte gleitet von unten herein */
+.sheet:not([hidden]){animation:lg-fade .2s ease-out}
+.sheet:not([hidden]) .sheet-card{animation:lg-up .26s cubic-bezier(.2,.8,.25,1)}
+@keyframes lg-fade{from{background:rgba(0,0,0,0)}}
+@keyframes lg-up{from{transform:translateY(40px);opacity:.4}}
+/* Kacheln beim Start nacheinander */
+#tiles.intro .tile{animation:lg-in .32s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--i,0) * 30ms)}
+@keyframes lg-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+/* Rückmeldung beim Tippen */
+.tile{transition:transform .12s ease-out,box-shadow .2s ease-out}
+.tile:active{transform:scale(.96)}
+.big-btn{transition:transform .12s ease-out,opacity .15s,filter .15s}
+.big-btn:active{transform:scale(.98);opacity:1;filter:brightness(.94)}
+.step,.scan-btn,.nav,.list-item button,.unit-pick button{transition:transform .12s ease-out,background-color .18s ease-out,color .18s ease-out}
+.step:active,.scan-btn:active,.list-item button:active{transform:scale(.92)}
+.nav:active{transform:scale(.95)}
+/* Erfolg: Kachel leuchtet kurz auf, Zahl hüpft */
+.tile.flash{animation:lg-flash .7s ease-out}
+.tile.flash .num{animation:lg-bump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes lg-flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent),var(--shadow)}100%{box-shadow:0 0 0 14px transparent,var(--shadow)}}
+@keyframes lg-bump{40%{transform:scale(1.25)}}
+/* Menge gut lesbar, Knöpfe in Listen groß genug zum Tippen */
+.stepper output{color:var(--ink)}
+.list-item button{min-width:44px;min-height:44px}
+/* Hinweis unten mit „Rückgängig“ */
+.toast{display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);bottom:calc(96px + env(safe-area-inset-bottom));border-radius:16px;text-align:left}
+.toast.pop{animation:lg-toast .24s cubic-bezier(.2,.8,.25,1)}
+@keyframes lg-toast{from{opacity:0;transform:translate(-50%,12px)}}
+.toast-undo{flex:none;border:0;background:none;color:#8fe6bf;font:700 15px/1 inherit;font-family:inherit;padding:12px 4px;margin:-8px -4px -8px 0;min-height:44px;cursor:pointer;white-space:nowrap}
+@media (prefers-color-scheme: dark){.toast-undo{color:#1f7a5c}}
+/* Leere Suche */
+.empty{text-align:center;padding:24px 16px;color:var(--muted)}
+.empty-ico{font-size:40px;display:block;margin-bottom:6px;opacity:.8}
+.empty p{margin:0 0 12px}
+.empty .big-btn{max-width:260px;margin:0 auto}
+/* Ansichtswechsel weich */
+.view.active{animation:lg-view .22s ease-out}
+@keyframes lg-view{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion: reduce){#tiles.intro .tile,.tile.flash,.tile.flash .num,.toast.pop,.view.active,.sheet:not([hidden]),.sheet:not([hidden]) .sheet-card{animation:none!important}}

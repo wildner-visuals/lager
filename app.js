@@ -10,9 +10,11 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-09-tabelle';
+  const NEWS_ID = '2026-12-09-bewegung';
   const NEWS = [
-    ['Bestand als Tabelle:', 'Unter „Sicherung“ lädt die App eine Tabellen-Datei mit allen Produkten, Bestand, Grenze und Status. Öffnet sich in Excel und Numbers.'],
+    ['Schneller buchen:', 'Nach „Entnommen“ oder „Zurück ins Lager“ schließt sich das Fenster von selbst, die Kachel leuchtet kurz auf.'],
+    ['Rückgängig:', 'Falsch getippt? Im Hinweis unten auf „Rückgängig“ tippen, dann wird die Buchung zurückgenommen.'],
+    ['Weichere Bewegungen:', 'Fenster gleiten herein, Kacheln bauen sich nacheinander auf. Enter öffnet den Code, Esc schließt Fenster.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -177,12 +179,27 @@
   }
   const statusText = { alarm: 'Bestellen!', low: 'bald bestellen', ok: 'genug da' };
 
+  // Hinweis unten; mit „undo“ gibt es einen Knopf „Rückgängig“ (bleibt dann etwas länger stehen)
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, undo) {
     const t = $('toast');
-    t.textContent = msg; t.hidden = false;
+    t.textContent = msg;
+    if (undo) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toast-undo'; b.textContent = 'Rückgängig';
+      b.addEventListener('click', () => { clearTimeout(toastTimer); t.hidden = true; undo(); }, { once: true });
+      t.append(b);
+    }
+    t.hidden = false;
+    t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (t.hidden = true), 2200);
+    toastTimer = setTimeout(() => (t.hidden = true), undo ? 5000 : 2200);
+  }
+  // Kurzes Aufleuchten einer Kachel nach einer Buchung
+  function flashTile(id) {
+    const el = document.querySelector(`.tile[data-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   }
 
   function logMove(p, delta) {
@@ -202,7 +219,8 @@
   }
 
   // asCrates: bei Kasten-Artikeln wurde in Kästen gebucht (delta bleibt in Flaschen)
-  function move(target, delta, asCrates) {
+  // isUndo: Gegenbuchung aus „Rückgängig“ (bietet selbst kein Rückgängig an)
+  function move(target, delta, asCrates, isUndo) {
     const p = byId(target.id);
     if (!p) return toast('Das Produkt gibt es nicht mehr');
     const before = p.stock;
@@ -210,10 +228,14 @@
     const real = p.stock - before;
     if (real === 0) return toast('Nichts mehr da zum Herausnehmen');
     logMove(p, real);
-    current = current && p;
     save();
+    // Häufigster Ablauf: Kachel → Buchen → fertig. Das Blatt schließt sich selbst,
+    // außer ein gescannter Code soll noch verbunden werden.
+    if (current && !pendingCode) closeSheet();
+    else if (current) { current = p; renderSheet(); }
     renderAll();
-    if (current) renderSheet();
+    flashTile(p.id);
+    if (navigator.vibrate) navigator.vibrate(12);
     const n = Math.abs(real);
     let what = `${n} ×`;
     if (p.pack) {
@@ -221,7 +243,8 @@
       const c = crates ? n / p.pack : n;
       what = crates ? `${c} ${c === 1 ? 'Kasten' : 'Kästen'}` : `${c} ${c === 1 ? 'Flasche' : 'Flaschen'}`;
     }
-    toast(`${what} ${p.name} ${real < 0 ? 'entnommen' : 'eingeräumt'}`);
+    if (isUndo) return toast(`Zurückgenommen: ${p.name}`);
+    toast(`${what} ${p.name} ${real < 0 ? 'entnommen' : 'eingeräumt'}`, () => move(p, -real, asCrates, true));
   }
 
   // ---- Ausgabe-Ansicht ------------------------------------------------
@@ -236,17 +259,20 @@
       groups.get(g).push(p);
     });
     const ordered = [...groups].sort(([a], [b]) => (a === 'Sonstiges') - (b === 'Sonstiges'));
+    let n = 0;
     $('tiles').innerHTML = ordered.map(([g, items]) => `<section class="group">
         <h3 class="group-title">${esc(g)}</h3>
         <div class="tile-grid">${items.map((p) => {
           const s = status(p);
-          return `<button class="tile ${s}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
+          return `<button class="tile ${s}" style="--i:${Math.min(n++, 14)}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
             <span class="ico">${esc(p.icon)}</span>
             <span class="name">${esc(p.name)}</span>
             <span class="num">${esc(amount(p))}</span>
           </button>`;
         }).join('')}</div>
-      </section>`).join('') || '<p class="hint">Nichts gefunden.</p>';
+      </section>`).join('') || `<div class="empty"><span class="empty-ico" aria-hidden="true">🔎</span>
+        <p>Zu „${esc($('search').value.trim())}“ gibt es kein Produkt.</p>
+        <button type="button" class="big-btn secondary" data-clear>Suche leeren</button></div>`;
   }
 
   // ---- Produkt-Blatt --------------------------------------------------
@@ -581,6 +607,7 @@
   // ---- Ereignisse -----------------------------------------------------
   $('search').addEventListener('input', renderTiles);
   $('tiles').addEventListener('click', (e) => {
+    if (e.target.closest('[data-clear]')) { $('search').value = ''; renderTiles(); $('search').focus(); return; }
     const b = e.target.closest('.tile'); if (!b) return;
     openSheet(data.products.find((p) => p.id === b.dataset.id));
   });
@@ -614,6 +641,14 @@
     linkCode(current, pendingCode); pendingCode = null; renderSheet();
   });
   $('btn-close').addEventListener('click', closeSheet);
+  // Tastatur: Enter schickt die Felder ab, Esc schließt das oberste Fenster
+  $('pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('pin-btn').click(); });
+  $('manual-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btn-manual').click(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('edit').hidden) $('edit').hidden = true;
+    else if (!$('sheet').hidden) closeSheet();
+  });
   $('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
 
   $('pin-btn').addEventListener('click', () => {
@@ -691,7 +726,9 @@
 
   // ---- Start ----------------------------------------------------------
   showNews();
+  $('tiles').classList.add('intro');
   renderTiles();
+  setTimeout(() => $('tiles').classList.remove('intro'), 1200);
   sync();
   // Automatische Aktualisierung: beim Öffnen nach einer neuen Version suchen und,
   // wenn eine neue übernommen wurde, die Seite einmal neu laden (nicht beim Erststart).
