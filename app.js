@@ -261,7 +261,7 @@
     const ordered = [...groups].sort(([a], [b]) => (a === 'Sonstiges') - (b === 'Sonstiges'));
     let n = 0;
     $('tiles').innerHTML = ordered.map(([g, items]) => `<section class="group">
-        <h3 class="group-title">${esc(g)}</h3>
+        <h3 class="group-title"><span>${esc(g)}</span><span class="cnt">${items.length}</span></h3>
         <div class="tile-grid">${items.map((p) => {
           const s = status(p);
           return `<button class="tile ${s}" style="--i:${Math.min(n++, 14)}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
@@ -723,6 +723,19 @@
     localStorage.setItem(NEWS_KEY, NEWS_ID);
     $('news').hidden = true;
   });
+
+  // ---- Push-Knopf (push.js) ----------------------------------------------
+  // Schwebt nicht über den Kacheln, sondern steht ruhig unter der Liste (#push-slot).
+  let pushBtn = null;
+  function parkPush() {
+    const b = document.querySelector('[data-push-knopf]');
+    if (b) pushBtn = b;
+    if (!pushBtn) return;
+    if (!pushBtn.isConnected && !pushBtn.parentElement) { pushBtn = null; return; }  // von push.js entfernt
+    const slot = $('push-slot');
+    if (slot && pushBtn.parentElement !== slot) slot.append(pushBtn);
+  }
+  new MutationObserver(parkPush).observe(document.body, { childList: true, subtree: true });
 
   // ---- Start ----------------------------------------------------------
   showNews();

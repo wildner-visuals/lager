@@ -226,3 +226,17 @@ h2::after{content:"";flex:1;height:5px;border-radius:3px;background:var(--karton
 .view.active{animation:lg-view .22s ease-out}
 @keyframes lg-view{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion: reduce){#tiles.intro .tile,.tile.flash,.tile.flash .num,.toast.pop,.view.active,.sheet:not([hidden]),.sheet:not([hidden]) .sheet-card{animation:none!important}}
+
+/* ---------- Durchgang 2, 10.12.2026: gemeinsame Bausteine und Feinschliff ---------- */
+/* Support-Knopf über der Titelgrafik: deckend, gut lesbar in Hell und Dunkel */
+.hh-btn{opacity:1!important;color:var(--ink)!important;background:color-mix(in srgb,var(--surface) 88%,transparent)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:color-mix(in srgb,var(--ink) 14%,transparent)!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important}
+/* Senden-Knopf im Support-Fenster: Schrift passend zur Akzentfarbe (Dunkel: dunkle Schrift auf hellem Grün) */
+.hh-send,.hh-stars button[aria-pressed="true"]{color:var(--accent-ink)!important}
+/* Push-Knopf ruhig unter der Liste statt schwebend */
+body>[data-push-knopf]{display:none!important}
+.push-slot{display:flex;justify-content:center;margin:4px 0 8px}
+.push-slot [data-push-knopf]{position:static!important;min-height:44px;padding:10px 18px!important;font:600 15px/1.2 -apple-system,system-ui,sans-serif!important;box-shadow:var(--shadow)!important;background:var(--surface)!important;color:var(--accent)!important;border:1px solid var(--border)!important}
+/* Gruppen-Überschriften: Etikett mit Anzahl, ohne dass das Hintergrundraster durch die Schrift läuft */
+.group-title{display:flex;align-items:center;gap:8px}
+.group-title span:first-child{background:var(--bg);padding:2px 6px 2px 2px;border-radius:6px}
+.group-title .cnt{font:700 12px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);background:var(--surface-2);border-radius:999px;padding:4px 8px}
