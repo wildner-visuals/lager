@@ -10,11 +10,10 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-09-bewegung';
+  const NEWS_ID = '2026-12-17-reichweite';
   const NEWS = [
-    ['Schneller buchen:', 'Nach „Entnommen“ oder „Zurück ins Lager“ schließt sich das Fenster von selbst, die Kachel leuchtet kurz auf.'],
-    ['Rückgängig:', 'Falsch getippt? Im Hinweis unten auf „Rückgängig“ tippen, dann wird die Buchung zurückgenommen.'],
-    ['Weichere Bewegungen:', 'Fenster gleiten herein, Kacheln bauen sich nacheinander auf. Enter öffnet den Code, Esc schließt Fenster.'],
+    ['Reicht noch:', 'Die App schätzt aus den letzten Entnahmen, wie lange etwas noch reicht. Wird es in zwei Wochen knapp, steht es direkt auf der Kachel.'],
+    ['Bestellliste teilen:', 'Unter „Lager“ schickt ein Tipp alles, was fehlt, mit Mengenvorschlag als Nachricht.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -177,6 +176,63 @@
     if (n <= p.threshold * LOW_FACTOR) return 'low';
     return 'ok';
   }
+  // ---- Reichweite aus dem Verbrauch -------------------------------------
+  // Entnahmen der letzten 8 Wochen. Wurde eine Entnahme kurz danach in gleicher Menge zurückgebucht
+  // („Rückgängig“), zählt sie nicht. Unter 7 Tagen oder 2 Entnahmen gibt es keine Schätzung.
+  const TAG = 864e5, FENSTER = 56;
+  function verbrauch(p) {
+    if (!data.log.length) return 0;
+    const jetzt = Date.now();
+    const start = Math.max(jetzt - FENSTER * TAG, Math.min(...data.log.map((m) => Date.parse(m.t))));
+    const tage = (jetzt - start) / TAG;
+    if (tage < 7) return 0;
+    const alle = data.log.filter((m) => m.id === p.id && Date.parse(m.t) >= start).map((m) => ({ t: Date.parse(m.t), d: m.delta }));
+    const raus = alle.filter((m) => m.d < 0).sort((a, b) => a.t - b.t);
+    alle.filter((m) => m.d > 0).forEach((z) => {
+      const i = raus.findIndex((r) => r.d === -z.d && z.t >= r.t && z.t - r.t < 120000);
+      if (i >= 0) raus.splice(i, 1);
+    });
+    return raus.length < 2 ? 0 : raus.reduce((a, m) => a - m.d, 0) / tage;   // Stück pro Tag
+  }
+  const reichtTage = (p) => { const v = verbrauch(p); return v && p.stock > 0 ? p.stock / v : null; };
+  function reichtText(p) {
+    const t = reichtTage(p);
+    if (t === null) return '';
+    if (t < 1.5) return 'reicht noch ca. 1 Tag';
+    if (t < 11) return `reicht noch ca. ${Math.round(t)} Tage`;
+    if (t < 84) return `reicht noch ca. ${Math.round(t / 7)} Wochen`;
+    return 'reicht noch über 3 Monate';
+  }
+  const KNAPP = 14;   // unter zwei Wochen gilt als knapp, auch wenn die Grenze noch nicht erreicht ist
+  const knapp = (p) => { const t = reichtTage(p); return t !== null && t <= KNAPP; };
+  // Vorschlag: so viel, dass es wieder über der gelben Grenze liegt und etwa vier Wochen reicht
+  function vorschlag(p) {
+    const je = p.pack || 1, ziel = Math.max(p.threshold * LOW_FACTOR + 1, Math.ceil(verbrauch(p) * 28 / je));
+    return Math.max(1, ziel - units(p));
+  }
+  const vorschlagText = (p) => { const n = vorschlag(p); return `${n} ${p.pack ? (n === 1 ? 'Kasten' : 'Kästen') : 'Stück'}`; };
+  function bestellText() {
+    const zeile = (p) => {
+      return `• ${p.name}: ${vorschlagText(p)} (noch ${amount(p)} da${p.stock > 0 && reichtText(p) ? ', ' + reichtText(p) : ''})`;
+    };
+    const jetzt = data.products.filter((p) => status(p) === 'alarm');
+    const bald = data.products.filter((p) => status(p) !== 'alarm' && (status(p) === 'low' || knapp(p)));
+    const datum = new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+    return [`Bestellliste Lager, ${datum}`,
+      ...(jetzt.length ? ['', 'Jetzt bestellen:', ...jetzt.map(zeile)] : []),
+      ...(bald.length ? ['', 'Wird bald knapp:', ...bald.map(zeile)] : [])].join('\n');
+  }
+  async function bestellungTeilen() {
+    const text = bestellText();
+    try {
+      if (navigator.share) return await navigator.share({ text });
+      await navigator.clipboard.writeText(text);
+      toast('Bestellliste kopiert');
+    } catch (e) {
+      if (e.name !== 'AbortError') toast('Teilen ging nicht. Bitte noch einmal versuchen.');
+    }
+  }
+
   const statusText = { alarm: 'Bestellen!', low: 'bald bestellen', ok: 'genug da' };
 
   // Hinweis unten; mit „undo“ gibt es einen Knopf „Rückgängig“ (bleibt dann etwas länger stehen)
@@ -268,6 +324,7 @@
             <span class="ico">${esc(p.icon)}</span>
             <span class="name">${esc(p.name)}</span>
             <span class="num">${esc(amount(p))}</span>
+            ${knapp(p) ? `<span class="reicht">${esc(reichtText(p).replace('reicht noch', 'noch'))}</span>` : ''}
           </button>`;
         }).join('')}</div>
       </section>`).join('') || `<div class="empty"><span class="empty-ico" aria-hidden="true">🔎</span>
@@ -288,7 +345,7 @@
   function renderSheet() {
     const p = current;
     $('sheet-head').innerHTML = `<div class="product-head"><span class="ico">${esc(p.icon)}</span>
-      <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${esc(amount(p))}</div></div>`;
+      <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${esc(amount(p))}</div>${reichtText(p) ? `<div class="reicht-zeile ${knapp(p) ? 'knapp' : ''}">⏳ ${esc(reichtText(p))}</div>` : ''}</div>`;
     $('qty').textContent = qty;
     $('unit-pick').hidden = !p.pack;
     $('qty-label').textContent = !p.pack ? 'Menge' : crateMode ? 'Kästen' : 'Flaschen';
@@ -486,16 +543,20 @@
     const alarms = data.products.filter((p) => status(p) === 'alarm');
     $('alarm-list').innerHTML = alarms.length
       ? alarms.map((p) => `<div class="list-item alarm"><span class="ico">${esc(p.icon)}</span>
-          <div class="grow"><b>${esc(p.name)}</b><div class="sub">Bestellen ab ${p.threshold} ${unitWord(p)}</div></div>
+          <div class="grow"><b>${esc(p.name)}</b><div class="sub">Vorschlag: ${vorschlagText(p)}${reichtText(p) ? ' · ' + esc(reichtText(p)) : ''}</div></div>
           <span class="num">${esc(amount(p))}</span></div>`).join('')
       : '<p class="hint">Alles gut – nichts zu bestellen. ✅</p>';
+    const bald = data.products.filter((p) => status(p) !== 'alarm' && (status(p) === 'low' || knapp(p)));
+    if (bald.length) $('alarm-list').innerHTML += `<h3 class="bald">Wird bald knapp</h3>` + bald.map((p) => `<div class="list-item low"><span class="ico">${esc(p.icon)}</span>
+        <div class="grow"><b>${esc(p.name)}</b><div class="sub">Vorschlag: ${vorschlagText(p)}${reichtText(p) ? ' · ' + esc(reichtText(p)) : ''}</div></div><span class="num">${esc(amount(p))}</span></div>`).join('');
+    $('btn-order').hidden = !alarms.length && !bald.length;
     $('stock-list').innerHTML = data.products.map((p) => {
       const s = status(p);
       return `<div class="list-item ${s === 'alarm' ? 'alarm' : ''}">
         <span class="ico">${esc(p.icon)}</span>
-        <div class="grow"><b>${esc(p.name)}</b><div class="sub">${statusText[s]} · Grenze ${p.threshold} ${unitWord(p)}</div></div>
+        <div class="grow"><b>${esc(p.name)}</b><div class="sub">${statusText[s]} · Grenze ${p.threshold}${reichtText(p) ? ' · ' + esc(reichtText(p)) : ''}</div></div>
         <span class="num">${esc(amount(p))}</span>
-        <button data-edit="${esc(p.id)}">✏️</button></div>`;
+        <button data-edit="${esc(p.id)}" aria-label="${esc(p.name)} bearbeiten">✏️</button></div>`;
     }).join('');
     $('history').innerHTML = data.log.length
       ? data.log.slice(0, 40).map((m) => {
@@ -664,6 +725,7 @@
     const b = e.target.closest('[data-edit]'); if (!b) return;
     openEdit(data.products.find((p) => p.id === b.dataset.edit));
   });
+  $('btn-order').addEventListener('click', bestellungTeilen);
   $('btn-add').addEventListener('click', () => openEdit(null));
   $('btn-admin').addEventListener('click', () => showView('view-admin'));
   $('btn-admin-close').addEventListener('click', () => showView('view-manage'));
