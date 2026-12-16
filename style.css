@@ -83,6 +83,7 @@ label .search{margin:6px 0 0;font-weight:400}
 .tile.ok .num{background:var(--accent-soft);color:var(--accent)}
 .tile.low .num{background:var(--warn-soft);color:var(--warn-ink)}
 .tile.alarm .num{background:var(--alarm);color:#fff}
+@media (prefers-color-scheme: dark){.tile.alarm .num{color:#2b0b0b}}
 .tile.alarm{border-color:var(--alarm);box-shadow:0 0 0 1px var(--alarm),var(--shadow)}
 
 /* Buttons */
