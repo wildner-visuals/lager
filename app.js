@@ -10,8 +10,9 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-17-optik2';
+  const NEWS_ID = '2026-12-18-knapp';
   const NEWS = [
+    ['Bald leer:', 'Ist etwas knapp, filtert ein Knopf die Liste nur darauf.'],
     ['Klarer buchen:', '„Entnommen“ ist jetzt der grüne Hauptknopf. Gelb heißt überall nur noch: bald bestellen.'],
     ['Ruhigeres Bild:', 'Einheitliche Symbole, und die Farbe am Rand zeigt auch in der Bestandsliste, ob genug da ist.'],
   ];
@@ -304,9 +305,16 @@
   }
 
   // ---- Ausgabe-Ansicht ------------------------------------------------
+  let nurKnapp = false;
   function renderTiles() {
     const q = norm($('search').value);
-    const list = data.products.filter((p) => !q || norm(p.name).includes(q) || norm(p.icon).includes(q));
+    const anzahlKnapp = data.products.filter(knapp).length;
+    if (!anzahlKnapp) nurKnapp = false;
+    const filter = $('b-knapp');
+    filter.hidden = !anzahlKnapp;
+    filter.setAttribute('aria-pressed', String(nurKnapp));
+    filter.textContent = nurKnapp ? 'Alle zeigen' : `⏳ Bald leer (${anzahlKnapp})`;
+    const list = data.products.filter((p) => (!nurKnapp || knapp(p)) && (!q || norm(p.name).includes(q) || norm(p.icon).includes(q)));
     // nach Gruppen sortieren, in der Reihenfolge ihres ersten Auftretens; ohne Gruppe ganz unten
     const groups = new Map();
     list.forEach((p) => {
@@ -667,6 +675,7 @@
 
   // ---- Ereignisse -----------------------------------------------------
   $('search').addEventListener('input', renderTiles);
+  $('b-knapp').addEventListener('click', () => { nurKnapp = !nurKnapp; renderTiles(); });
   $('tiles').addEventListener('click', (e) => {
     if (e.target.closest('[data-clear]')) { $('search').value = ''; renderTiles(); $('search').focus(); return; }
     const b = e.target.closest('.tile'); if (!b) return;

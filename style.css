@@ -293,3 +293,7 @@ h2::after{height:1px;background:var(--border);opacity:1}
 :root{--alarm-t:#b93232}
 @media (prefers-color-scheme: dark){:root{--alarm-t:var(--alarm)}}
 .big-btn.danger{color:var(--alarm-t)}
+
+.knapp-filter{margin:0 0 12px;padding:8px 14px;border-radius:999px;border:1px solid var(--line,#444);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.knapp-filter[aria-pressed=true]{border-color:currentColor;font-weight:700}
+.knapp-filter[hidden]{display:none}
