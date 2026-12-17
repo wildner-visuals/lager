@@ -10,10 +10,10 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-17-reichweite';
+  const NEWS_ID = '2026-12-17-optik2';
   const NEWS = [
-    ['Reicht noch:', 'Die App schätzt aus den letzten Entnahmen, wie lange etwas noch reicht. Wird es in zwei Wochen knapp, steht es direkt auf der Kachel.'],
-    ['Bestellliste teilen:', 'Unter „Lager“ schickt ein Tipp alles, was fehlt, mit Mengenvorschlag als Nachricht.'],
+    ['Klarer buchen:', '„Entnommen“ ist jetzt der grüne Hauptknopf. Gelb heißt überall nur noch: bald bestellen.'],
+    ['Ruhigeres Bild:', 'Einheitliche Symbole, und die Farbe am Rand zeigt auch in der Bestandsliste, ob genug da ist.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -345,7 +345,7 @@
   function renderSheet() {
     const p = current;
     $('sheet-head').innerHTML = `<div class="product-head"><span class="ico">${esc(p.icon)}</span>
-      <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${esc(amount(p))}</div>${reichtText(p) ? `<div class="reicht-zeile ${knapp(p) ? 'knapp' : ''}">⏳ ${esc(reichtText(p))}</div>` : ''}</div>`;
+      <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${esc(amount(p))}</div>${reichtText(p) ? `<div class="reicht-zeile ${knapp(p) ? 'knapp' : ''}">${esc(reichtText(p))}</div>` : ''}</div>`;
     $('qty').textContent = qty;
     $('unit-pick').hidden = !p.pack;
     $('qty-label').textContent = !p.pack ? 'Menge' : crateMode ? 'Kästen' : 'Flaschen';
@@ -375,7 +375,7 @@
     $('btn-out').hidden = true; $('btn-in').hidden = true; $('sheet-link').hidden = true;
     const list = document.createElement('div');
     list.id = 'pick-list';
-    list.innerHTML = '<button class="big-btn" data-new>➕ Neues Produkt anlegen</button>' + data.products.map((p) =>
+    list.innerHTML = '<button class="big-btn" data-new><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Neues Produkt anlegen</button>' + data.products.map((p) =>
       `<button class="big-btn secondary" data-pick="${esc(p.id)}">${esc(p.icon)} ${esc(p.name)}</button>`).join('');
     $('sheet-head').after(list);
     closePick = () => {
@@ -436,7 +436,7 @@
       $('sheet-head').querySelector('h2').textContent = name
         ? 'Neuer Code. Online gefunden:'
         : 'Neuer Code, online nichts gefunden. Was ist es?';
-      if (name) { found = name; list.querySelector('[data-new]').textContent = `➕ „${name}“ neu anlegen`; }
+      if (name) { found = name; list.querySelector('[data-new]').textContent = `„${name}“ neu anlegen`; }
     });
   }
 
@@ -545,18 +545,18 @@
       ? alarms.map((p) => `<div class="list-item alarm"><span class="ico">${esc(p.icon)}</span>
           <div class="grow"><b>${esc(p.name)}</b><div class="sub">Vorschlag: ${vorschlagText(p)}${reichtText(p) ? ' · ' + esc(reichtText(p)) : ''}</div></div>
           <span class="num">${esc(amount(p))}</span></div>`).join('')
-      : '<p class="hint">Alles gut – nichts zu bestellen. ✅</p>';
+      : '<p class="hint">Alles gut – nichts zu bestellen.</p>';
     const bald = data.products.filter((p) => status(p) !== 'alarm' && (status(p) === 'low' || knapp(p)));
     if (bald.length) $('alarm-list').innerHTML += `<h3 class="bald">Wird bald knapp</h3>` + bald.map((p) => `<div class="list-item low"><span class="ico">${esc(p.icon)}</span>
         <div class="grow"><b>${esc(p.name)}</b><div class="sub">Vorschlag: ${vorschlagText(p)}${reichtText(p) ? ' · ' + esc(reichtText(p)) : ''}</div></div><span class="num">${esc(amount(p))}</span></div>`).join('');
     $('btn-order').hidden = !alarms.length && !bald.length;
     $('stock-list').innerHTML = data.products.map((p) => {
       const s = status(p);
-      return `<div class="list-item ${s === 'alarm' ? 'alarm' : ''}">
+      return `<div class="list-item ${s}">
         <span class="ico">${esc(p.icon)}</span>
         <div class="grow"><b>${esc(p.name)}</b><div class="sub">${statusText[s]} · Grenze ${p.threshold}${reichtText(p) ? ' · ' + esc(reichtText(p)) : ''}</div></div>
         <span class="num">${esc(amount(p))}</span>
-        <button data-edit="${esc(p.id)}" aria-label="${esc(p.name)} bearbeiten">✏️</button></div>`;
+        <button data-edit="${esc(p.id)}" aria-label="${esc(p.name)} bearbeiten"><svg class="i" aria-hidden="true"><use href="#i-stift"/></svg></button></div>`;
     }).join('');
     $('history').innerHTML = data.log.length
       ? data.log.slice(0, 40).map((m) => {
@@ -573,7 +573,7 @@
     $('admin-list').innerHTML = data.products.map((p) => `<div class="list-item">
         <span class="ico">${esc(p.icon)}</span>
         <div class="grow"><b>${esc(p.name)}</b><div class="sub">${(p.codes || []).length ? 'Code: ' + esc(p.codes.join(', ')) : 'kein Code hinterlegt'}</div></div>
-        <button data-del="${esc(p.id)}" aria-label="${esc(p.name)} löschen">🗑️</button></div>`).join('')
+        <button data-del="${esc(p.id)}" aria-label="${esc(p.name)} löschen"><svg class="i" aria-hidden="true"><use href="#i-weg"/></svg></button></div>`).join('')
       || '<p class="hint">Keine Produkte vorhanden.</p>';
   }
 

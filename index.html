@@ -15,15 +15,16 @@
 <script src="zoomsperre.js"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M8 9v6M12 9v6M16 9v6"/></symbol><symbol id="i-raus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3M8 7l4-4 4 4M4 13v5a3 3 0 003 3h10a3 3 0 003-3v-5"/></symbol><symbol id="i-rein" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M8 10l4 4 4-4M4 13v5a3 3 0 003 3h10a3 3 0 003-3v-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-stift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol><symbol id="i-weg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></symbol><symbol id="i-kette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></symbol><symbol id="i-tab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14"/></symbol></defs></svg>
 <header class="top">
   <h1>Lager</h1>
-  <button id="btn-scan" class="scan-btn" aria-label="Code scannen">📷 Scannen</button>
+  <button id="btn-scan" class="scan-btn" aria-label="Code scannen"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg>Scannen</button>
 </header>
 
 <main>
   <!-- Ausgabe-Ansicht (für alle) -->
   <section id="view-start" class="view active">
-    <input id="search" class="search" type="search" placeholder="🔎 Suchen …" aria-label="Suchen">
+    <input id="search" class="search" type="search" placeholder="Suchen …" aria-label="Suchen">
     <div id="tiles" class="groups"></div>
     <p class="hint">Tippe auf ein Produkt, dann auf <b>Entnommen</b> oder <b>Zurück ins Lager</b>.</p>
     <p id="sync" class="hint error"></p>
@@ -33,36 +34,36 @@
   <!-- Verantwortliche -->
   <section id="view-manage" class="view">
     <div id="pin-box" class="card">
-      <p>🔒 Nur für die verantwortliche Person.</p>
+      <p>Nur für die verantwortliche Person.</p>
       <input id="pin-input" type="password" inputmode="numeric" placeholder="Code eingeben" class="search">
       <button id="pin-btn" class="big-btn">Öffnen</button>
       <p id="pin-error" class="error"></p>
     </div>
     <div id="manage-content" hidden>
-      <h2>🚨 Jetzt bestellen</h2>
+      <h2>Jetzt bestellen</h2>
       <div id="alarm-list"></div>
-      <button id="btn-order" class="big-btn" hidden>📤 Bestellliste teilen</button>
-      <h2>📋 Ist-Bestand</h2>
+      <button id="btn-order" class="big-btn" hidden><svg class="i" aria-hidden="true"><use href="#i-raus"/></svg>Bestellliste teilen</button>
+      <h2>Ist-Bestand</h2>
       <div id="stock-list"></div>
-      <button id="btn-add" class="big-btn">➕ Neues Produkt</button>
-      <h2>🕒 Letzte Bewegungen</h2>
+      <button id="btn-add" class="big-btn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Neues Produkt</button>
+      <h2>Letzte Bewegungen</h2>
       <div id="history"></div>
-      <h2>💾 Sicherung</h2>
+      <h2>Sicherung</h2>
       <div class="row">
-        <button id="btn-export" class="big-btn">⬇️ Sichern</button>
-        <button id="btn-import" class="big-btn">⬆️ Laden</button>
-        <button id="btn-csv" class="big-btn">📄 Bestand als Tabelle</button>
+        <button id="btn-export" class="big-btn secondary"><svg class="i" aria-hidden="true"><use href="#i-rein"/></svg>Sichern</button>
+        <button id="btn-import" class="big-btn secondary"><svg class="i" aria-hidden="true"><use href="#i-raus"/></svg>Laden</button>
         <input id="file-import" type="file" accept="application/json" hidden>
       </div>
-      <h2>🛠️ Administrator</h2>
+      <button id="btn-csv" class="big-btn secondary"><svg class="i" aria-hidden="true"><use href="#i-tab"/></svg>Bestand als Tabelle</button>
+      <h2>Administrator</h2>
       <button id="btn-admin" class="big-btn secondary">Alle Produkte verwalten</button>
-      <button id="btn-lock" class="big-btn secondary">🔓 Verlassen</button>
+      <button id="btn-lock" class="big-btn secondary">Verlassen</button>
     </div>
   </section>
 
   <!-- Administrator: alle angelegten Produkte, ohne Bestand -->
   <section id="view-admin" class="view">
-    <h2>🛠️ Alle Produkte</h2>
+    <h2>Alle Produkte</h2>
     <p class="hint">Löschen entfernt das Produkt samt seinen Codes auf allen Geräten.</p>
     <div id="admin-list"></div>
     <button id="btn-admin-close" class="big-btn secondary">Zurück</button>
@@ -101,11 +102,11 @@
       <button id="qty-plus" class="step">+</button>
     </div>
     <div class="row">
-      <button id="btn-out" class="big-btn out">📤 Entnommen</button>
-      <button id="btn-in" class="big-btn in">📥 Zurück ins Lager</button>
+      <button id="btn-out" class="big-btn out"><svg class="i" aria-hidden="true"><use href="#i-raus"/></svg>Entnommen</button>
+      <button id="btn-in" class="big-btn in"><svg class="i" aria-hidden="true"><use href="#i-rein"/></svg>Zurück ins Lager</button>
     </div>
     <div id="sheet-link" hidden>
-      <button id="btn-link" class="big-btn secondary">🔗 Diesen Code mit dem Produkt verbinden</button>
+      <button id="btn-link" class="big-btn secondary"><svg class="i" aria-hidden="true"><use href="#i-kette"/></svg>Diesen Code mit dem Produkt verbinden</button>
     </div>
     <button id="btn-close" class="big-btn secondary">Schließen</button>
   </div>
@@ -131,8 +132,8 @@
     <label>Stück pro Kasten (nur bei Kasten-Artikeln, z. B. 12)<input id="f-pack" type="number" min="1" class="search"></label>
     <label>Codes (durch Komma getrennt, optional)<input id="f-codes" class="search"></label>
     <div class="row">
-      <button id="btn-edit-save" class="big-btn">💾 Speichern</button>
-      <button id="btn-edit-del" class="big-btn danger">🗑️ Löschen</button>
+      <button id="btn-edit-save" class="big-btn">Speichern</button>
+      <button id="btn-edit-del" class="big-btn danger"><svg class="i" aria-hidden="true"><use href="#i-weg"/></svg>Löschen</button>
     </div>
     <button id="btn-edit-close" class="big-btn secondary">Abbrechen</button>
   </div>
@@ -141,7 +142,7 @@
 <!-- Neuigkeiten nach einem Update -->
 <div id="news" class="sheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="news-title">
-    <h2 id="news-title" class="sheet-head">✨ Neu in der Lager-App</h2>
+    <h2 id="news-title" class="sheet-head">Neu in der Lager-App</h2>
     <ul id="news-list" class="news"></ul>
     <button id="btn-news-close" class="big-btn">Verstanden</button>
   </div>
@@ -150,7 +151,7 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="app.js"></script>
-<script src="hilfe.js" data-app="Lager" data-accent="#2f9e72" data-bottom="90" defer></script>
+<script src="hilfe.js" data-app="Lager" data-accent="#1f7a5c" data-bottom="90" defer></script>
 <script src="push.js" data-app="Lager" defer></script>
 <script src="ziehen.js"></script>
 </body>

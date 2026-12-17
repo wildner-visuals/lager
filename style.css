@@ -254,3 +254,42 @@ body>[data-push-knopf]{display:none!important}
 /* Einzelne Kachel füllt die Reihe, statt eine Lücke zu lassen */
 .tile-grid .tile:only-child{grid-column:1/-1;min-height:124px}
 .tile-grid .tile:only-child .name{min-height:0}
+
+/* ---------- Optik-Runde 2, 17.12.2026 ---------- */
+:root{--muted:#645e50}
+@media (prefers-color-scheme: dark){:root{--muted:#9aa295}}
+.i{width:1.2em;height:1.2em;vertical-align:-.24em;margin-right:8px;flex:none}
+.list-item button .i{margin:0}
+/* Grün = Hauptweg, Gelb nur als Warnung */
+.big-btn.out{background:var(--accent);color:var(--accent-ink)}
+.big-btn.in{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.big-btn.danger{background:transparent;color:var(--alarm);box-shadow:inset 0 0 0 1.5px var(--alarm)}
+#sheet .row .big-btn{padding:17px 6px;font-size:16px;white-space:nowrap}
+#sheet #btn-close,#edit #btn-edit-close{background:transparent;color:var(--muted)}
+.big-btn{border-radius:14px}
+/* Überschriften: ruhige Linie statt braunem Balken */
+h2{color:var(--ink)}
+h2::after{height:1px;background:var(--border);opacity:1}
+/* Kacheln: Bild, Name und Zahl stehen überall auf gleicher Höhe */
+.tile{justify-content:flex-start;gap:8px}
+.tile .name{-webkit-line-clamp:2;min-height:2.5em}
+.tile .reicht{margin-top:0}
+.tile-grid .tile:only-child{min-height:0}
+/* Randfarbe der Listen = Ampel wie bei den Kacheln */
+.list-item,.list-item.ok{border-left-color:var(--accent)}
+.list-item.low{border-left-color:var(--warn)}
+.list-item.alarm{border-left-color:var(--alarm)}
+#admin-list .list-item{border-left:1px solid var(--border)}
+.list-item .num{max-width:88px;line-height:1.2}
+.list-item.alarm .sub{color:var(--ink)}
+.list-item button{display:grid;place-items:center;color:var(--muted)}
+/* Suche mit Lupe im gleichen Strich wie die übrigen Symbole */
+#search{padding-left:46px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858b7e' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.500 4.500'/%3E%3C/svg%3E") 15px 50%/21px no-repeat}
+/* Fenster */
+#edit .sheet-card>h2,#news .sheet-head{font-family:var(--display);font-size:26px;text-align:left;text-transform:none;letter-spacing:0;margin:4px 0 12px;color:var(--ink)}
+#edit h2::after,#news h2::after,#sheet-head h2::after{content:none}
+#news .news{list-style:none;padding:0}
+.scan-btn{min-height:44px}
+:root{--alarm-t:#b93232}
+@media (prefers-color-scheme: dark){:root{--alarm-t:var(--alarm)}}
+.big-btn.danger{color:var(--alarm-t)}
