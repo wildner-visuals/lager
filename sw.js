@@ -1,6 +1,6 @@
 // Version erhöhen, wenn sich Dateien ändern
-const VERSION = 'lager-v59';
-const FILES = ['gruppe.js', './', 'hilfe.js', 'ziehen.js', 'index.html', 'style.css', 'kopf.svg', 'app.js', 'zoomsperre.js', 'push.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const VERSION = 'lager-v60';
+const FILES = ['passwort-auge.js', 'gruppe.js', './', 'hilfe.js', 'ziehen.js', 'index.html', 'style.css', 'kopf.svg', 'app.js', 'zoomsperre.js', 'push.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
