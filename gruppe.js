@@ -37,10 +37,20 @@
     }
     return x.responseText ? JSON.parse(x.responseText) : null;
   };
+  // Heute-Einträge für die Gruppe (Cockpit „Heute“): Produkte unter der Mindestmenge
+  const feedVon = (roh) => {
+    try {
+      const d = JSON.parse(roh), pad = n => String(n).padStart(2, '0'), n = new Date(), F = 'Nachkaufen';
+      const zeit = n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()) + 'T08:00:00';
+      const menge = p => (p.pack ? Math.floor(p.stock / p.pack) : p.stock);
+      return { funktionen: [F], heute: (d.products || []).filter(p => menge(p) <= p.threshold)
+        .map(p => ({ funktion: F, titel: (p.icon ? p.icon + ' ' : '') + p.name, zeit, details: menge(p) + (p.pack ? ' Kästen' : ' Stück') + ' da' })) };
+    } catch (e) { return {}; }
+  };
   const hochladen = (code) => {
     const roh = localStorage.getItem(KEY);
     if (roh == null || !code) return;
-    rpc('grp_speichern', { p_code: code, p_app: APP, p_data: { roh: roh } });
+    rpc('grp_speichern', { p_code: code, p_app: APP, p_data: Object.assign({ roh: roh }, feedVon(roh)) });
     eingang.call(localStorage, OFFEN_K, '0');
   };
   const offeneUebertragen = () => { if (aktivCode() && localStorage.getItem(OFFEN_K) === '1') hochladen(aktivCode()); };
