@@ -10,8 +10,9 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-18-knapp';
+  const NEWS_ID = '2026-12-18-nachzaehlen';
   const NEWS = [
+    ['Nachzählen:', 'In jedem Produkt steht, wann du zuletzt nachgezählt hast. Nach 60 Tagen erinnert ein Hinweis.'],
     ['Bald leer:', 'Ist etwas knapp, filtert ein Knopf die Liste nur darauf.'],
     ['Klarer buchen:', '„Entnommen“ ist jetzt der grüne Hauptknopf. Gelb heißt überall nur noch: bald bestellen.'],
     ['Ruhigeres Bild:', 'Einheitliche Symbole, und die Farbe am Rand zeigt auch in der Bestandsliste, ob genug da ist.'],
@@ -350,10 +351,19 @@
     renderSheet();
     $('sheet').hidden = false;
   }
+  // Nachzählen: Datum je Produkt merken, ab 60 Tagen ohne Zählung gibt es einen Hinweis
+  const zaehlText = (p) => {
+    if (!p.gezaehlt) return '<span class="muted">Noch nie nachgezählt.</span>';
+    const tage = Math.floor((Date.parse(heuteIso()) - Date.parse(p.gezaehlt)) / TAG);
+    const txt = tage <= 0 ? 'heute nachgezählt' : `zuletzt vor ${tage} ${tage === 1 ? 'Tag' : 'Tagen'} nachgezählt`;
+    return tage > 60 ? `<span class="alt">${txt}, bitte prüfen</span>` : `<span class="muted">${txt}</span>`;
+  };
+  const heuteIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   function renderSheet() {
     const p = current;
     $('sheet-head').innerHTML = `<div class="product-head"><span class="ico">${esc(p.icon)}</span>
-      <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${esc(amount(p))}</div>${reichtText(p) ? `<div class="reicht-zeile ${knapp(p) ? 'knapp' : ''}">${esc(reichtText(p))}</div>` : ''}</div>`;
+      <div class="name">${esc(p.name)}</div><div class="num">Im Lager: ${esc(amount(p))}</div>${reichtText(p) ? `<div class="reicht-zeile ${knapp(p) ? 'knapp' : ''}">${esc(reichtText(p))}</div>` : ''}
+      <div class="zaehl-zeile">${zaehlText(p)} <button type="button" class="link" data-zaehlt="1">Jetzt nachgezählt</button></div></div>`;
     $('qty').textContent = qty;
     $('unit-pick').hidden = !p.pack;
     $('qty-label').textContent = !p.pack ? 'Menge' : crateMode ? 'Kästen' : 'Flaschen';
@@ -676,6 +686,13 @@
   // ---- Ereignisse -----------------------------------------------------
   $('search').addEventListener('input', renderTiles);
   $('b-knapp').addEventListener('click', () => { nurKnapp = !nurKnapp; renderTiles(); });
+  $('sheet-head').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-zaehlt]') || !current) return;
+    current.gezaehlt = heuteIso();
+    save();
+    renderSheet();
+    toast('Nachzählung gemerkt');
+  });
   $('tiles').addEventListener('click', (e) => {
     if (e.target.closest('[data-clear]')) { $('search').value = ''; renderTiles(); $('search').focus(); return; }
     const b = e.target.closest('.tile'); if (!b) return;

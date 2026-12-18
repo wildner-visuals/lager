@@ -297,3 +297,8 @@ h2::after{height:1px;background:var(--border);opacity:1}
 .knapp-filter{margin:0 0 12px;padding:8px 14px;border-radius:999px;border:1px solid var(--line,#444);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .knapp-filter[aria-pressed=true]{border-color:currentColor;font-weight:700}
 .knapp-filter[hidden]{display:none}
+
+/* Optimierungs-Runde: Nachzählung */
+.zaehl-zeile { margin-top: 6px; font-size: 14px; }
+.zaehl-zeile .muted { color: var(--muted, #8a8a8a); }
+.zaehl-zeile .alt { color: #b45309; font-weight: 600; }
