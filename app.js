@@ -10,8 +10,9 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-18-nachzaehlen';
+  const NEWS_ID = '2026-12-18-heute-entnommen';
   const NEWS = [
+    ['Heute entnommen:', 'Oben in der Ausgabe steht, was heute schon herausgenommen wurde.'],
     ['Nachzählen:', 'In jedem Produkt steht, wann du zuletzt nachgezählt hast. Nach 60 Tagen erinnert ein Hinweis.'],
     ['Bald leer:', 'Ist etwas knapp, filtert ein Knopf die Liste nur darauf.'],
     ['Klarer buchen:', '„Entnommen“ ist jetzt der grüne Hauptknopf. Gelb heißt überall nur noch: bald bestellen.'],
@@ -307,7 +308,20 @@
 
   // ---- Ausgabe-Ansicht ------------------------------------------------
   let nurKnapp = false;
+  // Heute entnommen: Zusammenfassung oben auf der Ausgabe-Ansicht
+  function renderHeuteEntnommen() {
+    const tag = heuteIso();
+    const m = new Map();
+    data.log.filter((x) => x.delta < 0 && String(x.t).slice(0, 10) === tag).forEach((x) => {
+      const p = byId(x.id); const name = p ? p.name : '';
+      if (name) m.set(name, (m.get(name) || 0) - x.delta);
+    });
+    const el = $('heute-entnommen');
+    el.hidden = !m.size;
+    el.textContent = m.size ? 'Heute entnommen: ' + [...m].map(([n, c]) => `${c}× ${n}`).join(', ') : '';
+  }
   function renderTiles() {
+    renderHeuteEntnommen();
     const q = norm($('search').value);
     const anzahlKnapp = data.products.filter(knapp).length;
     if (!anzahlKnapp) nurKnapp = false;
