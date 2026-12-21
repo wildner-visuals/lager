@@ -7,3 +7,6 @@
 - Kacheln: Name und Zahl stehen nebeneinander auf gleicher Höhe, auch mit Reichweite-Zeile.
 - Graue Texte dunkler, Sicherungs-Knöpfe zurückhaltender, Kopfbild und Symbol ohne gelbe Flaschen.
 - Getestet mit erfundenen Daten, hell und dunkel. Nicht getestet: echtes iPhone, echte Kamera.
+
+## 21.12.2026 Feinschliff-Durchgang
+- Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.

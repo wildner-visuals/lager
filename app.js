@@ -10,8 +10,9 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-18-heute-entnommen';
+  const NEWS_ID = '2026-12-18-heute-entnommen-fein';
   const NEWS = [
+    ['Feinschliff:', 'Knöpfe reagieren beim Antippen, Überschriften brechen sauberer um, Support und Account verdecken beim Scrollen nichts mehr und die Anmeldung trägt die Farbe der App.'],
     ['Heute entnommen:', 'Oben in der Ausgabe steht, was heute schon herausgenommen wurde.'],
     ['Nachzählen:', 'In jedem Produkt steht, wann du zuletzt nachgezählt hast. Nach 60 Tagen erinnert ein Hinweis.'],
     ['Bald leer:', 'Ist etwas knapp, filtert ein Knopf die Liste nur darauf.'],
