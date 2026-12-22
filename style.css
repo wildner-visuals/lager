@@ -312,3 +312,11 @@ button:active:not(:disabled) { scale: .97; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (hover: hover) { button:hover:not(:disabled) { filter: brightness(1.07); } }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+/* 22.12.: Vorschau beim Buchen, Zahl am Reiter, Knopf „Jetzt nachgezählt“ */
+.danach{margin:4px 0 10px;text-align:center;font-size:14px;opacity:.75}
+.danach.knapp{opacity:1;font-weight:700}
+.zaehl-zeile .link{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 8px;cursor:pointer}
+.nav{position:relative}
+.nav-zahl{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#c23b3b;color:#fff;font:700 12px/20px system-ui;text-align:center}
+.nav-zahl[hidden],.danach[hidden]{display:none}

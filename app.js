@@ -10,14 +10,11 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-18-heute-entnommen-fein';
+  const NEWS_ID = '2026-12-22-vorschau';
   const NEWS = [
-    ['Feinschliff:', 'Knöpfe reagieren beim Antippen, Überschriften brechen sauberer um, Support und Account verdecken beim Scrollen nichts mehr und die Anmeldung trägt die Farbe der App.'],
-    ['Heute entnommen:', 'Oben in der Ausgabe steht, was heute schon herausgenommen wurde.'],
-    ['Nachzählen:', 'In jedem Produkt steht, wann du zuletzt nachgezählt hast. Nach 60 Tagen erinnert ein Hinweis.'],
-    ['Bald leer:', 'Ist etwas knapp, filtert ein Knopf die Liste nur darauf.'],
-    ['Klarer buchen:', '„Entnommen“ ist jetzt der grüne Hauptknopf. Gelb heißt überall nur noch: bald bestellen.'],
-    ['Ruhigeres Bild:', 'Einheitliche Symbole, und die Farbe am Rand zeigt auch in der Bestandsliste, ob genug da ist.'],
+    ['Vorher sehen:', 'Beim Buchen steht da, wie viel nach „Entnommen“ noch im Lager ist.'],
+    ['Auf einen Blick:', 'Unten am Knopf „Lager“ steht, wie viele Produkte bestellt werden müssen.'],
+    ['Richtig gezählt:', '„Heute entnommen“ stimmt jetzt auch kurz nach Mitternacht und ohne zurückgenommene Buchungen.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -313,16 +310,25 @@
   function renderHeuteEntnommen() {
     const tag = heuteIso();
     const m = new Map();
-    data.log.filter((x) => x.delta < 0 && String(x.t).slice(0, 10) === tag).forEach((x) => {
-      const p = byId(x.id); const name = p ? p.name : '';
-      if (name) m.set(name, (m.get(name) || 0) - x.delta);
+    // Ortszeit statt UTC, und eine gleich wieder zurückgebuchte Entnahme zählt nicht
+    const heute = data.log.filter((x) => ortsTag(new Date(x.t)) === tag).map((x) => ({ id: x.id, t: Date.parse(x.t), d: x.delta }));
+    const raus = heute.filter((x) => x.d < 0).sort((a, b) => a.t - b.t);
+    heute.filter((x) => x.d > 0).forEach((z) => {
+      const i = raus.findIndex((r) => r.id === z.id && r.d === -z.d && z.t >= r.t && z.t - r.t < 120000);
+      if (i >= 0) raus.splice(i, 1);
+    });
+    raus.forEach((x) => {
+      const p = byId(x.id);
+      if (p) m.set(p, (m.get(p) || 0) - x.d);
     });
     const el = $('heute-entnommen');
     el.hidden = !m.size;
-    el.textContent = m.size ? 'Heute entnommen: ' + [...m].map(([n, c]) => `${c}× ${n}`).join(', ') : '';
+    el.textContent = m.size ? 'Heute entnommen: ' + [...m].map(([p, c]) => `${c}× ${p.name}${p.pack ? ' (Fl.)' : ''}`).join(', ') : '';
   }
   function renderTiles() {
     renderHeuteEntnommen();
+    const offen = data.products.filter((p) => status(p) === 'alarm').length;
+    $('nav-zahl').textContent = offen; $('nav-zahl').hidden = !offen;
     const q = norm($('search').value);
     const anzahlKnapp = data.products.filter(knapp).length;
     if (!anzahlKnapp) nurKnapp = false;
@@ -373,7 +379,8 @@
     const txt = tage <= 0 ? 'heute nachgezählt' : `zuletzt vor ${tage} ${tage === 1 ? 'Tag' : 'Tagen'} nachgezählt`;
     return tage > 60 ? `<span class="alt">${txt}, bitte prüfen</span>` : `<span class="muted">${txt}</span>`;
   };
-  const heuteIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const ortsTag = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4 || 0).toISOString().slice(0, 10);
+  const heuteIso = () => ortsTag(new Date());
   function renderSheet() {
     const p = current;
     $('sheet-head').innerHTML = `<div class="product-head"><span class="ico">${esc(p.icon)}</span>
@@ -386,6 +393,16 @@
       b.setAttribute('aria-pressed', String((b.dataset.unit === 'crate') === crateMode));
     });
     $('sheet-link').hidden = !pendingCode;
+    renderDanach();
+  }
+  // Vorschau, was nach einer Entnahme in der gewählten Menge übrig bleibt
+  function renderDanach() {
+    const p = current, n = qty * (p.pack && crateMode ? p.pack : 1), rest = p.stock - n;
+    const el = $('danach');
+    el.hidden = false;
+    el.className = 'danach' + (rest < 0 || status({ ...p, stock: Math.max(0, rest) }) === 'alarm' ? ' knapp' : '');
+    el.textContent = rest < 0 ? (p.stock ? `So viel ist nicht da. Es werden nur ${amount(p)} entnommen.` : 'Davon ist nichts mehr da.')
+      : `Nach „Entnommen“: ${amount({ ...p, stock: rest })}${status({ ...p, stock: rest }) === 'alarm' ? ', dann bitte bestellen' : ''}`;
   }
   function closeSheet() { if (closePick) closePick(); $('sheet').hidden = true; current = null; pendingCode = null; }
 
@@ -404,7 +421,7 @@
     if (closePick) closePick();
     $('sheet-head').innerHTML = `<h2 class="sheet-head">${esc(title)}</h2>`;
     $('qty-minus').parentElement.hidden = true;
-    $('unit-pick').hidden = true;
+    $('unit-pick').hidden = true; $('danach').hidden = true;
     $('btn-out').hidden = true; $('btn-in').hidden = true; $('sheet-link').hidden = true;
     const list = document.createElement('div');
     list.id = 'pick-list';
@@ -723,10 +740,10 @@
     handleCode(v);
   });
   $('qty-minus').addEventListener('click', () => {
-    qty = qtyDown(qty); $('qty').textContent = qty;
+    qty = qtyDown(qty); $('qty').textContent = qty; if (current) renderDanach();
   });
   $('qty-plus').addEventListener('click', () => {
-    qty = qtyUp(qty); $('qty').textContent = qty;
+    qty = qtyUp(qty); $('qty').textContent = qty; if (current) renderDanach();
   });
   $('unit-pick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-unit]'); if (!b || !current) return;
@@ -788,7 +805,7 @@
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `lager-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `lager-sicherung-${heuteIso()}.json`;
     a.click();
   });
   // Bestand als Tabelle (CSV, Semikolon, Excel-tauglich mit Umlauten): Name, Bestand, Einheit, Grenze, Status
@@ -799,7 +816,7 @@
     const blob = new Blob(['﻿' + zeilen.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `lager-bestand-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `lager-bestand-${heuteIso()}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   });
@@ -810,7 +827,9 @@
       const obj = JSON.parse(await f.text());
       if (!Array.isArray(obj.products)) throw new Error('kein Lager');
       if (!confirm('Den aktuellen Stand durch die Sicherung ersetzen?')) return;
-      data = { products: obj.products, log: Array.isArray(obj.log) ? obj.log : [] };
+      // Nur brauchbare Einträge übernehmen, sonst steht später „NaN“ im Bestand
+      const products = obj.products.filter((p) => p && p.id && p.name).map((p) => ({ ...p, icon: p.icon || '📦', stock: Math.max(0, parseInt(p.stock, 10) || 0), threshold: Math.max(0, parseInt(p.threshold, 10) || 0) }));
+      data = { products, log: Array.isArray(obj.log) ? obj.log.filter((m) => m && m.t) : [] };
       save(); renderAll(); toast('Sicherung geladen');
     } catch (err) { toast('Die Datei passt nicht.'); }
     e.target.value = '';

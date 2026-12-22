@@ -88,7 +88,7 @@
 
 <nav class="bottom">
   <button data-view="view-start" class="nav active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Ausgabe</span></button>
-  <button data-view="view-manage" class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Lager</span></button>
+  <button data-view="view-manage" class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Lager</span><b id="nav-zahl" class="nav-zahl" aria-label="zu bestellen" hidden></b></button>
 </nav>
 
 <!-- Produkt-Blatt -->
@@ -105,6 +105,7 @@
       <output id="qty">1</output>
       <button id="qty-plus" class="step">+</button>
     </div>
+    <p id="danach" class="danach" aria-live="polite" hidden></p>
     <div class="row">
       <button id="btn-out" class="big-btn out"><svg class="i" aria-hidden="true"><use href="#i-raus"/></svg>Entnommen</button>
       <button id="btn-in" class="big-btn in"><svg class="i" aria-hidden="true"><use href="#i-rein"/></svg>Zurück ins Lager</button>

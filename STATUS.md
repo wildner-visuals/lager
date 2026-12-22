@@ -10,3 +10,8 @@
 
 ## 21.12.2026 Feinschliff-Durchgang
 - Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.
+
+## 22.12.2026, Prüfung und Feinheiten (SW v66)
+- Behoben: „Heute entnommen“ rechnete in UTC (nachts falscher Tag) und zählte zurückgenommene Buchungen mit; „Jetzt nachgezählt“ war ein ungestylter Systemknopf; geladene Sicherungen mit Lücken ergaben „NaN“.
+- Neu: Vorschau „Nach Entnommen: …“ im Produktfenster, Zahl der zu bestellenden Produkte am Reiter „Lager“.
+- Warum: tiefe Prüfung, Wunsch Julius. Offen: echtes iPhone und Kamera nicht getestet; Admin-Code steht noch auf dem Standardwert im Quelltext (bitte selbst ändern).
