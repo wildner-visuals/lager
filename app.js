@@ -78,7 +78,7 @@
       if (!l) { if (!b) products.push(r); return; }        // hier gelöscht → weg
       if (!b) return products.push(r);
       const p = { ...r };
-      ['name', 'icon', 'threshold', 'codes', 'group', 'pack'].forEach((k) => { if (stable(l[k]) !== stable(b[k])) p[k] = l[k]; });
+      ['name', 'icon', 'threshold', 'codes', 'group', 'pack', 'gezaehlt'].forEach((k) => { if (stable(l[k]) !== stable(b[k])) p[k] = l[k]; });
       p.stock = Math.max(0, r.stock + l.stock - b.stock);  // Mengen werden addiert, nicht ersetzt
       products.push(p);
     });
@@ -870,7 +870,9 @@
   // Automatische Aktualisierung: beim Öffnen nach einer neuen Version suchen und,
   // wenn eine neue übernommen wurde, die Seite einmal neu laden (nicht beim Erststart).
   if ('serviceWorker' in navigator) {
-    const hadController = !!navigator.serviceWorker.controller;
+    // Beim ersten Öffnen aus Jarvis steuert dessen Service Worker die Seite, das ist kein Update dieser App
+    const steuert = navigator.serviceWorker.controller;
+    const hadController = !!steuert && steuert.scriptURL === new URL('sw.js', document.baseURI).href;
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (hadController && !reloaded) { reloaded = true; location.reload(); }
