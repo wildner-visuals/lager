@@ -1,3 +1,7 @@
+## 24.12.2026 nachts: Fehlerbehebung (lager-v70)
+- Buchung wird bei Netzabriss nicht mehr doppelt abgezogen (Schreibversuch wird gemerkt), dazu Kamera, Import, Speicher voll, Flaschen je Kasten, Fehlerseiten im Cache. Warum: Bestände wurden falsch.
+- Geprüft am Mac mit erfundenen Daten. Nicht geprüft: iPhone, angemeldet mit echten Daten.
+
 ## 22.12.2026 abends: Lebender Hintergrund
 - Neu: `szene.js` (gemeinsamer Baustein aus `_gemeinsam`), Motiv: Kisten. Warum: Julius wollte alle Apps und Websites schöner, mit Animation im Hintergrund; jede soll ein eigenes, passendes Motiv haben.
 - 30 Bilder pro Sekunde, Pause beim Scrollen und im Hintergrund, Standbild bei „Bewegung reduzieren“. Warum: Akku und Lesbarkeit.

@@ -68,6 +68,18 @@
     ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x);
   const hasChanges = () => stable(data) !== stable(base);
 
+  const logKey = (m) => `${m.t}|${m.id}|${m.delta}`;
+  // Schreibversuche ohne Antwort: Das Netz kann abreißen, nachdem der Server schon gespeichert hat.
+  // Ohne diesen Merker würde dieselbe Buchung beim nächsten Abgleich noch einmal abgezogen.
+  const TRY_KEY = STORE_KEY + '.versuch';
+  let versuche;
+  try { versuche = JSON.parse(localStorage.getItem(TRY_KEY)) || []; } catch (e) { versuche = []; }
+  const saveTry = () => { try { localStorage.setItem(TRY_KEY, JSON.stringify(versuche)); } catch (e) { /* nur im Arbeitsspeicher */ } };
+  function angekommen(remote) {
+    const da = new Set((remote.log || []).map(logKey));
+    return [...versuche].reverse().find((v) => stable(v.merged) === stable(remote) || (v.neu.length && v.neu.every((k) => da.has(k))));
+  }
+
   // Überträgt die Änderungen von „from“ nach „to“ auf den Stand „onto“
   function merge(from, to, onto) {
     const index = (list) => new Map(list.map((p) => [p.id, p]));
@@ -84,7 +96,7 @@
     });
     // neu angelegte Produkte; was auf dem Server gelöscht wurde, bleibt gelöscht
     to.products.forEach((p) => { if (!was.has(p.id) && !there.has(p.id)) products.push(p); });
-    const key = (m) => `${m.t}|${m.id}|${m.delta}`;
+    const key = logKey;
     const known = new Set([...(from.log || []), ...(onto.log || [])].map(key));
     const log = [...(to.log || []).filter((m) => !known.has(key(m))), ...(onto.log || [])]
       .sort((x, y) => String(y.t).localeCompare(String(x.t))).slice(0, 200);
@@ -117,13 +129,22 @@
     for (let attempt = 0; attempt < 5; attempt++) {
       const row = await cloudFetch();
       const remote = row.data && Array.isArray(row.data.products) ? row.data : null;
+      const alt = remote && angekommen(remote);
+      if (alt) {   // der Versuch von vorhin war doch angekommen: nur noch Späteres senden
+        data = merge(alt.sent, data, alt.merged); base = clone(alt.merged); versuche = [];
+        Store.save(data); saveBase(); saveTry();
+      }
       const sent = clone(data);
       const pending = !remote || stable(sent) !== stable(base);
       const merged = remote ? (pending ? merge(base, sent, remote) : remote) : sent;
-      if (pending && !(await cloudWrite(merged, row.updated_at))) continue;  // jemand war schneller
+      if (pending) {
+        const vorher = new Set((base.log || []).map(logKey));
+        versuche = [...versuche.slice(-4), { sent, merged: clone(merged), neu: (sent.log || []).map(logKey).filter((k) => !vorher.has(k)) }]; saveTry();
+        if (!(await cloudWrite(merged, row.updated_at))) { versuche.pop(); saveTry(); continue; }  // jemand war schneller
+      }
       data = merge(sent, data, merged);   // inzwischen Getipptes bleibt erhalten
-      base = clone(merged);
-      Store.save(data); saveBase();
+      base = clone(merged); versuche = [];
+      Store.save(data); saveBase(); saveTry();
       return;
     }
     throw new Error('zu viele gleichzeitige Änderungen');
@@ -146,7 +167,8 @@
   }
 
   const save = () => {
-    Store.save(data);
+    // Voller Speicher darf die Buchung nicht abbrechen, sonst tippt man noch einmal und bucht doppelt
+    try { Store.save(data); } catch (e) { setTimeout(() => toast('Der Speicher auf diesem Gerät ist voll. Die Änderung wird nur online gesichert.'), 0); }
     sync();
   };
   window.addEventListener('online', sync);
@@ -548,6 +570,7 @@
     unknownCode(code);
   }
   async function startScan() {
+    stopScan();   // zweites Tippen auf „Scannen“ ließ sonst die erste Kamera an
     showView('view-scan');
     $('scan-manual').hidden = false;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -687,7 +710,7 @@
       group: $('f-group').value.trim() || undefined,
       stock: Math.max(0, parseInt($('f-stock').value, 10) || 0),
       threshold: Math.max(0, parseInt($('f-threshold').value, 10) || 0),
-      pack: parseInt($('f-pack').value, 10) || undefined,
+      pack: formPack() || undefined,
       codes: $('f-codes').value.split(',').map((s) => s.trim()).filter(Boolean)
     };
     if (id) {
@@ -722,7 +745,9 @@
   $('b-knapp').addEventListener('click', () => { nurKnapp = !nurKnapp; renderTiles(); });
   $('sheet-head').addEventListener('click', (e) => {
     if (!e.target.closest('[data-zaehlt]') || !current) return;
-    current.gezaehlt = heuteIso();
+    const p = byId(current.id);   // nach einem Abgleich kann „current“ ein alter Stand sein
+    if (!p) return toast('Das Produkt gibt es nicht mehr');
+    p.gezaehlt = heuteIso(); current = p;
     save();
     renderSheet();
     toast('Nachzählung gemerkt');
@@ -824,6 +849,7 @@
   $('btn-import').addEventListener('click', () => $('file-import').click());
   $('file-import').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
+    e.target.value = '';   // sonst lässt sich dieselbe Datei nach „Abbrechen“ nicht noch einmal wählen
     try {
       const obj = JSON.parse(await f.text());
       if (!Array.isArray(obj.products)) throw new Error('kein Lager');
@@ -833,7 +859,6 @@
       data = { products, log: Array.isArray(obj.log) ? obj.log.filter((m) => m && m.t) : [] };
       save(); renderAll(); toast('Sicherung geladen');
     } catch (err) { toast('Die Datei passt nicht.'); }
-    e.target.value = '';
   });
 
   // ---- Neuigkeiten ----------------------------------------------------
