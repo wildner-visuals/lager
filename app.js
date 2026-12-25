@@ -10,12 +10,10 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-22-hintergrund';
+  const NEWS_ID = '2026-12-25-feinschliff';
   const NEWS = [
-    ['Lebendiger Hintergrund:', 'Im Hintergrund ziehen kleine Kisten vorbei.'],
-    ['Vorher sehen:', 'Beim Buchen steht da, wie viel nach „Entnommen“ noch im Lager ist.'],
-    ['Auf einen Blick:', 'Unten am Knopf „Lager“ steht, wie viele Produkte bestellt werden müssen.'],
-    ['Richtig gezählt:', '„Heute entnommen“ stimmt jetzt auch kurz nach Mitternacht und ohne zurückgenommene Buchungen.'],
+    ['Lesbarer:', 'Lange Namen und Wörter brechen jetzt sauber um und schieben nichts mehr aus dem Bild.'],
+    ['Neuer Code:', 'Die Knöpfe nach einem unbekannten Strichcode bleiben im Bild.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
