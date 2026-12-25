@@ -274,6 +274,7 @@ h2::after{height:1px;background:var(--border);opacity:1}
 .tile{justify-content:flex-start;gap:8px}
 .tile .name{-webkit-line-clamp:2;min-height:2.5em}
 .tile .reicht{margin-top:0}
+.tile .name{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
 .tile-grid .tile:only-child{min-height:0}
 /* Randfarbe der Listen = Ampel wie bei den Kacheln */
 .list-item,.list-item.ok{border-left-color:var(--accent)}
