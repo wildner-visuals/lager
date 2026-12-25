@@ -1,3 +1,7 @@
+## 25.12.2026: Optik-Prüfrunde (lager-v71)
+- Offene Fenster liegen jetzt über den Knöpfen „Support“ und „Code/Account“. Warum: die Knöpfe lagen oben auf dem geöffneten Formular.
+- Geprüft am Mac in Handybreite ohne Netz. Nicht geprüft: iPhone, angemeldet mit echten Daten.
+
 ## 24.12.2026 nachts: Fehlerbehebung (lager-v70)
 - Buchung wird bei Netzabriss nicht mehr doppelt abgezogen (Schreibversuch wird gemerkt), dazu Kamera, Import, Speicher voll, Flaschen je Kasten, Fehlerseiten im Cache. Warum: Bestände wurden falsch.
 - Geprüft am Mac mit erfundenen Daten. Nicht geprüft: iPhone, angemeldet mit echten Daten.
