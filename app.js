@@ -110,8 +110,33 @@
     if (!rows[0]) throw new Error('keine Zeile');
     return rows[0];
   }
+  // Schreibschutz (29.12.2026): Sobald supabase-lager-schreibschutz.sql gelaufen ist, prüft die Datenbank den Lager-Code.
+  // Bis dahin gibt es die Funktion dort nicht (404), dann gilt der bisherige Weg.
+  const CODE_KEY = STORE_KEY + '.code';
+  let codeAbgelehnt = false;
+  function lagerCode(fragen) {
+    let c = localStorage.getItem(CODE_KEY) || '';
+    if (!c && fragen && !codeAbgelehnt) {
+      c = (window.prompt('Zum Speichern bitte einmal den Lager-Code eingeben (bekommst du von der verantwortlichen Person):') || '').trim();
+      if (c) localStorage.setItem(CODE_KEY, c); else codeAbgelehnt = true;   // erst beim nächsten Öffnen wieder fragen
+    }
+    return c;
+  }
+  async function schreibenMitCode(value, seen, code) {
+    const r = await fetch(`${CLOUD.url}/rest/v1/rpc/lager_schreiben`, {
+      method: 'POST', headers: cloudHeaders,
+      body: JSON.stringify({ p_code: code, p_data: value, p_seen: seen })
+    });
+    if (r.status === 404) return null;                       // Schutz noch nicht eingerichtet
+    if (r.ok) return (await r.json()) === true;
+    const m = await r.text();
+    if (m.includes('lager_code_falsch')) { localStorage.removeItem(CODE_KEY); throw new Error('code'); }
+    throw new Error('schreiben');
+  }
   // Schreibt nur, wenn seit dem Lesen niemand anderes geschrieben hat
   async function cloudWrite(value, seen) {
+    const mit = await schreibenMitCode(value, seen, lagerCode(false));
+    if (mit !== null) return mit;
     const guard = seen ? `eq.${encodeURIComponent(seen)}` : 'is.null';
     const r = await fetch(`${cloudRow}&updated_at=${guard}`, {
       method: 'PATCH',
@@ -158,6 +183,12 @@
         syncStatus('');
         refreshOpen();
       } catch (e) {
+        if (e.message === 'code') {
+          versuche = []; saveTry();                          // abgelehnt heißt: sicher nicht gespeichert
+          if (lagerCode(true)) { again = false; setTimeout(sync, 0); }
+          syncStatus('Nicht gesendet – der Lager-Code fehlt oder ist falsch. App neu öffnen und Code eingeben.');
+          return;
+        }
         syncStatus(hasChanges() ? 'Nicht gesendet – wird erneut versucht' : 'Keine Verbindung – Stand nur auf diesem Gerät');
       } finally { syncing = null; }
     })();

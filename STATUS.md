@@ -1,3 +1,8 @@
+## 29.12.2026: Schreibschutz vorbereitet (lager-v73)
+- Die App kann jetzt mit Lager-Code speichern. Aktiv wird das erst, wenn Julius `supabase-lager-schreibschutz.sql` im Supabase-Projekt „Öffentlich“ ausführt; bis dahin läuft alles wie bisher. Warum: Bisher kann jeder mit dem Link den Bestand ändern, ein Code nur in der App wäre im Quelltext lesbar.
+- Danach fragt jedes Gerät beim ersten Speichern einmal nach dem Code. Lesen bleibt ohne Code möglich.
+- Geprüft: Simulation (ohne Schutz, richtiger Code, erst falsch, abgebrochen). Nicht geprüft: echte Datenbank, iPhone. Offen: Kammer hat dieselbe Lücke; der Code der Verantwortlichen in `app.js` schützt nur die Ansicht.
+
 ## 25.12.2026: Optik-Prüfrunde (lager-v71)
 - Offene Fenster liegen jetzt über den Knöpfen „Support“ und „Code/Account“. Warum: die Knöpfe lagen oben auf dem geöffneten Formular.
 - Geprüft am Mac in Handybreite ohne Netz. Nicht geprüft: iPhone, angemeldet mit echten Daten.
