@@ -1,3 +1,8 @@
+## 29.12.2026: Design-Runde (lager-v74)
+- Oben eine Karte: „x Produkte bestellen“ mit Namen oder „Alles da“, dazu ein Füllstands-Balken. Kacheln sagen den Zustand in Worten. Warum: Rot allein sagt nicht, was zu tun ist, und hilft bei Farbschwäche nicht.
+- Eingeräumtes fliegt in sein Fach, Häkchen im Speichern-Knopf (`feinschliff.js`). Gebucht wird sofort.
+- Geprüft am Mac in Handybreite mit erfundenem Bestand, Datenbank gesperrt. Nicht geprüft: iPhone, echte Datenbank.
+
 ## 29.12.2026: Schreibschutz vorbereitet (lager-v73)
 - Die App kann jetzt mit Lager-Code speichern. Aktiv wird das erst, wenn Julius `supabase-lager-schreibschutz.sql` im Supabase-Projekt „Öffentlich“ ausführt; bis dahin läuft alles wie bisher. Warum: Bisher kann jeder mit dem Link den Bestand ändern, ein Code nur in der App wäre im Quelltext lesbar.
 - Danach fragt jedes Gerät beim ersten Speichern einmal nach dem Code. Lesen bleibt ohne Code möglich.

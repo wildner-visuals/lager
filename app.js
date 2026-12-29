@@ -10,10 +10,10 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-25-feinschliff';
+  const NEWS_ID = '2026-12-29-lage';
   const NEWS = [
-    ['Lesbarer:', 'Lange Namen und Wörter brechen jetzt sauber um und schieben nichts mehr aus dem Bild.'],
-    ['Neuer Code:', 'Die Knöpfe nach einem unbekannten Strichcode bleiben im Bild.'],
+    ['Oben auf einen Blick:', 'Du siehst sofort, ob etwas bestellt werden muss und wie voll das Lager ist.'],
+    ['In Worten:', 'Auf den Kacheln steht jetzt „Bestellen“ oder „Wird knapp“, nicht mehr nur eine Farbe.'],
   ];
 
   // Startbestand – Mengen und Grenzen bitte anpassen
@@ -340,6 +340,12 @@
     save();
     // Häufigster Ablauf: Kachel → Buchen → fertig. Das Blatt schließt sich selbst,
     // außer ein gescannter Code soll noch verbunden werden.
+    // Eingeräumtes fliegt sichtbar in sein Fach
+    const fach = real > 0 && !isUndo && !$('sheet').hidden && document.querySelector(`.tile[data-id="${CSS.escape(p.id)}"]`);
+    if (fach && fach.offsetParent && $('btn-in').offsetParent) {
+      const r = fach.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) window.Feinschliff?.bogen($('btn-in'), fach, { inhalt: `<span class="flug">${esc(p.icon)}</span>` });
+    }
     if (current && !pendingCode) closeSheet();
     else if (current) { current = p; renderSheet(); }
     renderAll();
@@ -377,7 +383,22 @@
     el.hidden = !m.size;
     el.textContent = m.size ? 'Heute entnommen: ' + [...m].map(([p, c]) => `${c}× ${p.name}${p.pack ? ' (Fl.)' : ''}`).join(', ') : '';
   }
+  // Lage in einem Satz: Muss bestellt werden, und wie viel vom Lager ist gut gefüllt?
+  function renderLage() {
+    const alle = data.products.length, rot = data.products.filter((p) => status(p) === 'alarm'), gelb = data.products.filter((p) => status(p) === 'low').length;
+    const gut = alle - rot.length - gelb;
+    $('lage').hidden = !alle;
+    $('lage').className = 'lage' + (rot.length ? '' : ' gut');
+    const namen = rot.slice(0, 2).map((p) => p.name).join(', ') + (rot.length > 2 ? ` und ${rot.length - 2} weitere` : '');
+    const html = `${rot.length ? '' : '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M15 24.5l6.5 6.5L33.5 18" pathLength="1"/></svg>'}
+      <div><b>${rot.length ? `${rot.length === 1 ? 'Ein Produkt' : rot.length + ' Produkte'} bestellen` : 'Alles da'}</b>
+      <p>${rot.length ? esc(namen) : gelb ? `${gelb} ${gelb === 1 ? 'Produkt wird' : 'Produkte werden'} bald knapp` : 'Nichts zu bestellen'}</p>
+      <div class="lage-balken" aria-hidden="true">${[['ok', gut], ['low', gelb], ['alarm', rot.length]].filter((x) => x[1]).map(([k, n]) => `<i class="${k}" style="flex-grow:${n}"></i>`).join('')}</div>
+      <small>${gut} von ${alle} gut gefüllt</small></div>`;
+    if ($('lage').dataset.alt !== html) { $('lage').innerHTML = html; $('lage').dataset.alt = html; }   // nur bei Änderung, sonst zeichnet sich der Haken bei jedem Tippen neu
+  }
   function renderTiles() {
+    renderLage();
     renderHeuteEntnommen();
     const offen = data.products.filter((p) => status(p) === 'alarm').length;
     $('nav-zahl').textContent = offen; $('nav-zahl').hidden = !offen;
@@ -406,6 +427,7 @@
             <span class="ico">${esc(p.icon)}</span>
             <span class="name">${esc(p.name)}</span>
             <span class="num">${esc(amount(p))}</span>
+            ${s === 'alarm' ? `<span class="wort alarm">${p.stock ? 'Bestellen' : 'Leer, bestellen'}</span>` : s === 'low' && !knapp(p) ? '<span class="wort low">Wird knapp</span>' : ''}
             ${knapp(p) ? `<span class="reicht">${esc(reichtText(p).replace('reicht noch', 'noch'))}</span>` : ''}
           </button>`;
         }).join('')}</div>
@@ -729,7 +751,9 @@
     $('edit').dataset.stock = $('f-stock').value;
     $('edit').dataset.id = p ? p.id : '';
   }
+  let sichert = false;
   function saveEdit() {
+    if (sichert) return;   // Häkchen läuft noch, sonst entstünde das Produkt doppelt
     const id = $('edit').dataset.id;
     const name = $('f-name').value.trim();
     if (!name) return toast('Bitte einen Namen eingeben');
@@ -749,8 +773,12 @@
       if (String(vals.stock) === $('edit').dataset.stock) delete vals.stock;
       Object.assign(p, vals);
     } else data.products.push({ id: uid(), ...vals });
-    save(); $('edit').hidden = true; renderAll();
-    toast('Gespeichert');
+    save(); renderAll();
+    const zu = () => { sichert = false; $('edit').inert = false; $('edit').hidden = true; toast('Gespeichert'); };
+    if (!window.Feinschliff) return zu();
+    sichert = true; $('edit').inert = true;
+    Feinschliff.ring($('btn-edit-save')).haken(200);
+    setTimeout(zu, 620);
   }
   function deleteEdit() {
     if (deleteProduct($('edit').dataset.id)) $('edit').hidden = true;

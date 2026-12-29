@@ -321,3 +321,27 @@ button:active:not(:disabled) { scale: .97; }
 .nav{position:relative}
 .nav-zahl{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#c23b3b;color:#fff;font:700 12px/20px system-ui;text-align:center}
 .nav-zahl[hidden],.danach[hidden]{display:none}
+
+
+/* ---------- 29.12.2026: Lage oben, Zustand in Worten ---------- */
+.lage{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:16px;border-radius:var(--radius);background:var(--surface);border:1px solid color-mix(in srgb,var(--alarm) 32%,transparent);box-shadow:var(--shadow)}
+.lage>div{flex:1;min-width:0}
+.lage b{display:block;font:800 25px/1.1 var(--display);letter-spacing:.01em}
+.lage p{margin:4px 0 0;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.lage small{display:block;margin-top:6px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lage.gut{border-color:color-mix(in srgb,var(--accent) 30%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface) 70%)}
+.lage svg{flex:none;width:54px;height:54px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lage circle{fill:var(--accent)}.lage path{stroke:var(--surface);stroke-width:4.5;stroke-dasharray:1;animation:lg-haken .4s ease-out .3s both}
+@keyframes lg-haken{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.lage-balken{display:flex;gap:3px;height:10px;margin-top:12px}
+.lage-balken i{min-width:10px;border-radius:3px;background:var(--accent)}
+.lage-balken i:first-child{border-radius:999px 3px 3px 999px}.lage-balken i:last-child{border-radius:3px 999px 999px 3px}.lage-balken i:only-child{border-radius:999px}
+.lage-balken .low{background:var(--warn)}.lage-balken .alarm{background:var(--alarm)}
+.wort{font-size:14px;font-weight:700}.wort.alarm{color:var(--alarm-t)}.wort.low{color:var(--warn-ink)}
+.tile,.list-item,.card,.search{border-color:color-mix(in srgb,var(--ink) 11%,transparent)}
+.tile.alarm{border-color:color-mix(in srgb,var(--alarm) 45%,transparent)}
+.list-item{border-left-color:var(--accent)}.list-item.low{border-left-color:var(--warn)}.list-item.alarm{border-left-color:var(--alarm)}
+.knapp-filter{border-color:color-mix(in srgb,var(--ink) 22%,transparent);background:var(--surface);min-height:44px}
+.zaehl-zeile .alt{color:var(--warn-ink)}
+.flug{display:block;font-size:34px;line-height:1}
+@media (prefers-reduced-motion:reduce){.lage path{animation:none}}
