@@ -10,8 +10,9 @@
   const qtyDown = (q) => (q <= 5 ? Math.max(1, q - 1) : q - 5);
 
   // Neuigkeiten-Fenster: bei jeder spürbaren Änderung Kennung und Punkte ersetzen
-  const NEWS_ID = '2026-12-29-lage';
+  const NEWS_ID = '2027-01-01-fluessig';
   const NEWS = [
+    ['Flüssiger:', 'Der Hintergrund läuft beim Scrollen und Tippen weiter, ohne zu stocken.'],
     ['Oben auf einen Blick:', 'Du siehst sofort, ob etwas bestellt werden muss und wie voll das Lager ist.'],
     ['In Worten:', 'Auf den Kacheln steht jetzt „Bestellen“ oder „Wird knapp“, nicht mehr nur eine Farbe.'],
   ];
